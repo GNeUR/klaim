@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<!--
+  KLAIM - an ad-free, offline territory conquest arcade game
+  Copyright (C) 2026 GNeUR
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16233a">
+<title>KLAIM</title>
+<meta name="description" content="KLAIM: an ad-free, offline territory conquest arcade game.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* Fonts are bundled with the game (SIL Open Font License, see fonts/) so it works fully offline */
+@font-face{font-family:'Press Start 2P';src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:VT323;src:url(fonts/vt323-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+:root{--deep:#16233a;--ink:#fff;--acc:#ffcf33;--blue:#3d8bfd}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1626;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:VT323,ui-monospace,monospace;font-size:20px}
+canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;background:rgba(13,22,38,.86);color:#fff;text-align:center;padding:20px;overflow-y:auto;touch-action:pan-y}
+.hidden{display:none!important}
+.px{font-family:'Press Start 2P',monospace}
+h1{font-family:'Press Start 2P',monospace;font-size:clamp(34px,11vw,48px);line-height:1;margin:0 0 12px;font-weight:400;color:#3d8bfd;text-shadow:0 4px 0 #2563c9,0 8px 0 #060c17}
+h2{font-family:'Press Start 2P',monospace;font-size:clamp(18px,6vw,26px);line-height:1.3;margin:0;font-weight:400;color:#fff;text-shadow:0 3px 0 #2563c9}
+h2 span{color:#ffcf33;text-shadow:0 3px 0 #a16207}
+.sub{margin:0;font-size:22px;color:#c9d3e3;max-width:340px}
+button{font-family:'Press Start 2P',monospace;cursor:pointer;border:0;border-radius:0}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ffcf33;outline-offset:2px}
+input[type=text]{font-family:VT323,monospace;font-size:24px;padding:6px 14px;border:3px solid #2a3d5e;border-radius:0;width:min(360px,94vw);text-align:center;background:#0d1626;color:#fff}
+input[type=text]::placeholder{color:#6b7a94}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(300px,80vw)}
+.mode{aspect-ratio:1/1;background:#1c2c47;color:#fff;border:3px solid #2a3d5e;box-shadow:0 4px 0 #060c17;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.mode svg{width:44%;height:auto;shape-rendering:crispEdges}
+.mode b{display:block;font-size:12px;font-weight:400}
+.mode small{display:block;font-family:VT323,monospace;font-size:18px;line-height:1;color:#a9b6cc}
+.mode.on{border-color:#3d8bfd;background:#203a63;box-shadow:0 4px 0 #2563c9}
+.mode.on b{color:#ffcf33}
+.pic{display:flex;align-items:center;gap:12px;background:#1c2c47;border:3px solid #2a3d5e;padding:6px;width:min(360px,94vw)}
+.pic img{width:52px;height:52px;object-fit:cover;background:#2a3a58;flex:none;image-rendering:pixelated}
+.pic div{flex:1;text-align:left;font-size:20px;color:#c9d3e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pic button{min-height:44px;padding:0 10px;background:#3d8bfd;color:#fff;font-size:10px;box-shadow:inset 0 -4px 0 #2563c9}
+details.opts{width:min(360px,94vw);background:#13203a;border:3px solid #2a3d5e;padding:0 10px}
+details.opts summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+details.opts summary::-webkit-details-marker{display:none}
+details.opts summary b{font-family:'Press Start 2P',monospace;font-size:10px;font-weight:400}
+details.opts summary::after{content:'+';font-family:'Press Start 2P',monospace;font-size:12px;color:#ffcf33}
+details.opts[open] summary::after{content:'-'}
+.optgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;padding:2px 0 12px;text-align:left;font-size:20px;color:#c9d3e3}
+.seg{display:flex;background:#0d1626;border:3px solid #2a3d5e;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;padding:0 4px;background:transparent;color:#a9b6cc;font-size:9px}
+.seg button.on{background:#3d8bfd;color:#fff;box-shadow:inset 0 -3px 0 #2563c9}
+.toggles{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:4px}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.toggles input{width:22px;height:22px;accent-color:#3d8bfd;margin:0}
+.big{min-height:60px;min-width:230px;padding:0 24px;background:#ffcf33;color:#16233a;font-size:18px;box-shadow:0 5px 0 #c99a00,0 9px 0 #060c17;margin-bottom:6px}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #c99a00,0 4px 0 #060c17}
+.ghost{min-height:44px;padding:0 16px;background:transparent;color:#a9b6cc;font-size:10px}
+.ghost:hover{color:#fff}
+.how{font-size:20px;line-height:1.1;color:#a9b6cc;max-width:340px;margin:0}
+.best{margin:0;font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.6;color:#ffcf33}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stats div{background:#1c2c47;border:3px solid #2a3d5e;padding:10px 12px;min-width:92px}
+.stats b{display:block;font-family:'Press Start 2P',monospace;font-size:16px;font-weight:400;margin-bottom:6px}
+.stats span{font-size:18px;color:#a9b6cc}
+.initials{display:flex;gap:14px;justify-content:center}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.slot button.arr{width:56px;height:44px;background:#1c2c47;color:#ffcf33;font-size:12px;border:3px solid #2a3d5e}
+.slot .ch{width:56px;height:68px;display:flex;align-items:center;justify-content:center;background:#0d1626;border:3px solid #2a3d5e;font-size:28px;color:#fff;padding:0}
+.slot.cur .ch{border-color:#ffcf33;color:#ffcf33}
+.board{list-style:none;margin:0;padding:0;width:min(340px,92vw);border:3px solid #2a3d5e;background:#13203a}
+.board li{display:grid;grid-template-columns:34px 64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;font-size:20px;color:#c9d3e3;text-align:left}
+.board li:nth-child(odd){background:#172744}
+.board li .r{font-family:'Press Start 2P',monospace;font-size:10px;color:#6b7a94}
+.board li .n{font-family:'Press Start 2P',monospace;font-size:12px;color:#fff}
+.board li .s{font-family:'Press Start 2P',monospace;font-size:11px;color:#ffcf33;text-align:right}
+.board li.me{background:#203a63;outline:2px solid #ffcf33;outline-offset:-2px}
+.board li.head{background:#0d1626;padding:4px 10px}
+.board li.head span{font-family:VT323,monospace;font-size:17px;color:#6b7a94}
+.board li.head .s{text-align:right}
+.board li .k{color:#c9d3e3}
+.board li.empty{color:#6b7a94;justify-content:center;display:block;text-align:center}
+.tabs{width:min(340px,92vw)}
+#pauseBtn{position:fixed;top:10px;right:10px;width:44px;height:44px;background:#0d1626;border:3px solid #3d8bfd;color:#fff;font-size:11px}
+#viewHint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1626;border:3px solid #3d8bfd;color:#fff;padding:6px 14px;font-size:20px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="pauseBtn" class="hidden" aria-label="Pause">II</button>
+<div id="viewHint" class="hidden">Tap to go back</div>
+<input id="fileIn" type="file" accept="image/*" class="hidden">
+
+<div id="menu" class="screen">
+  <h1>KLAIM</h1>
+  <div class="modes" role="group" aria-label="Game mode">
+    <button class="mode on" data-m="arena"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="7" width="8" height="2" fill="#3d8bfd"/><rect x="1" y="9" width="8" height="1" fill="#2563c9"/><rect x="3" y="1" width="1" height="6" fill="#fff"/><rect x="4" y="1" width="4" height="1" fill="#ffcf33"/><rect x="4" y="2" width="3" height="1" fill="#ffcf33"/><rect x="4" y="3" width="2" height="1" fill="#ffcf33"/><rect x="4" y="4" width="1" height="1" fill="#ffcf33"/></svg><b>ARENA</b><small>Claim the whole map</small></button>
+    <button class="mode" data-m="blitz"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="3" y="1" width="4" height="1" fill="#ffcf33"/><rect x="2" y="2" width="1" height="1" fill="#ffcf33"/><rect x="7" y="2" width="1" height="1" fill="#ffcf33"/><rect x="1" y="3" width="1" height="4" fill="#ffcf33"/><rect x="8" y="3" width="1" height="4" fill="#ffcf33"/><rect x="2" y="7" width="1" height="1" fill="#ffcf33"/><rect x="7" y="7" width="1" height="1" fill="#ffcf33"/><rect x="3" y="8" width="4" height="1" fill="#ffcf33"/><rect x="4" y="3" width="1" height="3" fill="#fff"/><rect x="5" y="5" width="2" height="1" fill="#fff"/></svg><b>BLITZ</b><small>3 minutes on the clock</small></button>
+    <button class="mode" data-m="reveal"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="0" y="1" width="10" height="8" fill="#ffcf33"/><rect x="1" y="2" width="8" height="6" fill="#7fb3ff"/><rect x="6" y="3" width="2" height="1" fill="#fff4d6"/><rect x="2" y="5" width="2" height="3" fill="#22a34a"/><rect x="3" y="4" width="1" height="1" fill="#22a34a"/><rect x="4" y="6" width="5" height="2" fill="#15803d"/><rect x="5" y="5" width="2" height="1" fill="#15803d"/></svg><b>REVEAL</b><small>Uncover a picture</small></button>
+    <button class="mode" data-m="royale"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="2" width="1" height="2" fill="#ffcf33"/><rect x="4" y="1" width="2" height="2" fill="#ffcf33"/><rect x="8" y="2" width="1" height="2" fill="#ffcf33"/><rect x="1" y="4" width="8" height="3" fill="#ffcf33"/><rect x="2" y="3" width="1" height="1" fill="#ffcf33"/><rect x="7" y="3" width="1" height="1" fill="#ffcf33"/><rect x="3" y="3" width="4" height="1" fill="#ffcf33"/><rect x="1" y="7" width="8" height="1" fill="#c99a00"/><rect x="4" y="5" width="2" height="1" fill="#ef4444"/></svg><b>ROYALE</b><small>Last one standing</small></button>
+  </div>
+  <div class="pic" id="picRow">
+    <img id="picThumb" alt="Selected picture">
+    <div id="picName">Default picture</div>
+    <button id="picBtn">PICK</button>
+  </div>
+  <details class="opts" id="opts">
+    <summary><b>OPTIONS</b></summary>
+    <div class="optgrid">
+      <span>Difficulty</span>
+      <div class="seg" id="diff" role="group" aria-label="Difficulty"><button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="hard">HARD</button></div>
+      <span>Map</span>
+      <div class="seg" id="sizeOpt" role="group" aria-label="Map size"><button data-v="small">S</button><button data-v="medium">M</button><button data-v="large">L</button></div>
+      <span>Speed</span>
+      <div class="seg" id="speedOpt" role="group" aria-label="Speed"><button data-v="slow">SLOW</button><button data-v="normal">NORMAL</button><button data-v="fast">FAST</button><button data-v="turbo">TURBO</button></div>
+      <span>Minimap</span>
+      <div class="seg" id="mmOpt" role="group" aria-label="Minimap position"><button data-v="left">LEFT</button><button data-v="right">RIGHT</button></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="safeChk"> Self-crossing</label>
+        <label><input type="checkbox" id="invChk"> Inverted controls</label>
+        <label><input type="checkbox" id="joyChk"> Show touch joystick</label>
+      </div>
+    </div>
+  </details>
+  <button id="playBtn" class="big">PLAY</button>
+  <button id="scoresBtn" class="ghost">HIGH SCORES</button>
+  <p class="best" id="bestTxt"></p>
+  <p class="how" id="howTxt"></p>
+</div>
+
+<div id="pause" class="screen hidden">
+  <h2>PAUSED</h2>
+  <button id="resumeBtn" class="big">RESUME</button>
+  <button id="quitBtn" class="ghost">MAIN MENU</button>
+</div>
+
+<div id="over" class="screen hidden">
+  <h2 id="overTitle">GAME OVER</h2>
+  <p id="overWhy" class="sub"></p>
+  <div class="stats">
+    <div><b id="stArea">0%</b><span id="stAreaLbl">Best area</span></div>
+    <div><b id="stKills">0</b><span>Kills</span></div>
+    <div><b id="stTime">0:00</b><span>Time</span></div>
+  </div>
+  <p id="newBest" class="best hidden">New personal best!</p>
+  <button id="overNext" class="big">NEXT</button>
+</div>
+
+<div id="win" class="screen hidden">
+  <h2 id="wTitle">Picture <span>revealed!</span></h2>
+  <p id="wSub" class="sub"></p>
+  <div class="stats">
+    <div><b id="wTime">0:00</b><span>Time</span></div>
+    <div><b id="wKills">0</b><span>Kills</span></div>
+  </div>
+  <p id="wBest" class="best hidden"></p>
+  <button id="winNext" class="big">NEXT</button>
+  <button id="viewBtn" class="ghost">VIEW PICTURE</button>
+</div>
+
+<div id="entry" class="screen hidden">
+  <h2>NEW <span>HIGH SCORE!</span></h2>
+  <p class="best" id="entryScore"></p>
+  <p class="sub">Enter your initials</p>
+  <div class="initials" id="initials">
+    <div class="slot"><button class="arr" data-s="0" data-d="1" aria-label="Previous letter">&#9650;</button><button class="ch px" data-s="0" aria-label="Letter 1"></button><button class="arr" data-s="0" data-d="-1" aria-label="Next letter">&#9660;</button></div>
+    <div class="slot"><button class="arr" data-s="1" data-d="1" aria-label="Previous letter">&#9650;</button><button class="ch px" data-s="1" aria-label="Letter 2"></button><button class="arr" data-s="1" data-d="-1" aria-label="Next letter">&#9660;</button></div>
+    <div class="slot"><button class="arr" data-s="2" data-d="1" aria-label="Previous letter">&#9650;</button><button class="ch px" data-s="2" aria-label="Letter 3"></button><button class="arr" data-s="2" data-d="-1" aria-label="Next letter">&#9660;</button></div>
+  </div>
+  <button id="saveBtn" class="big">SAVE</button>
+</div>
+
+<div id="board" class="screen hidden">
+  <h2>HIGH <span>SCORES</span></h2>
+  <div class="seg tabs" id="boardTabs" role="group" aria-label="Scoreboard mode"><button data-m="arena">ARENA</button><button data-m="blitz">BLITZ</button><button data-m="reveal">REVEAL</button><button data-m="royale">ROYALE</button></div>
+  <ol class="board" id="boardList"></ol>
+  <button id="boardAgain" class="big">PLAY AGAIN</button>
+  <button id="boardMenu" class="ghost">MAIN MENU</button>
+</div>
+
+<script>
+{
+'use strict';
+// ================= Config =================
+const REVEAL_TARGET = 75;          // % of the picture to uncover to win
+const MAXC = 160 * 160;
+// grid buffers capacity is MAXC; bots never respawn on the player's land (arena/blitz/reveal)
+const PALETTE = [
+  ['#3d8bfd','#2563c9'],['#ef4444','#b91c1c'],['#22c55e','#15803d'],['#f97316','#c2410c'],
+  ['#a855f7','#7e22ce'],['#ec4899','#be185d'],['#14b8a6','#0f766e'],['#eab308','#a16207'],
+  ['#8b5a2b','#5c3a1a'],['#6366f1','#4338ca'],['#84cc16','#4d7c0f'],['#06b6d4','#0e7490'],
+  ['#f43f5e','#9f1239'],['#0ea5e9','#0369a1'],['#d946ef','#a21caf'],['#65a30d','#3f6212'],['#fb923c','#9a3412'],
+  ['#2dd4bf','#0f766e'],['#818cf8','#4338ca'],['#f472b6','#9d174d'],['#a3a3a3','#525252']
+];
+const BOT_NAMES = ['Pixel','Nova','Rusty','Mango','Ziggy','Luna','Bolt','Echo','Kiwi','Blaze','Tofu','Orbit',
+  'Pepper','Comet','Waffle','Rocket','Biscuit','Nacho','Jinx','Sparky','Noodle','Turbo','Maple','Fizz','Gizmo','Peanut'];
+const DIFFS = {
+  easy:   { bots: 6,  revealBots: 3, royaleBots: 12, aggr: 0.25, fear: 3.5, speed: 0.85, think: 0.5 },
+  normal: { bots: 9,  revealBots: 5, royaleBots: 16, aggr: 0.55, fear: 5.5, speed: 0.95, think: 0.3 },
+  hard:   { bots: 12, revealBots: 7, royaleBots: 20, aggr: 0.9,  fear: 7,   speed: 1.0,  think: 0.15 }
+};
+const BLITZ_TIME = 180;           // seconds in a Blitz match
+const HOW = {
+  blitz: 'Three minutes on the clock. Hold the biggest area when time runs out, or conquer the whole map first.',
+  arena: 'Drag anywhere to steer. Leave your zone to draw a trail, get back home to claim everything inside. Cross an enemy trail to eliminate them. Rivals keep respawning, but never on your land: claim 100% of the map to win.',
+  royale: 'Fast and crowded: up to 20 rivals, no respawns. The safe zone starts closing right away and wipes out everything outside. Be the last one standing.',
+  reveal: 'Your territory uncovers the hidden picture. Reveal ' + REVEAL_TARGET + '% of it to win, while the bots try to cover it and cut your trail.'
+};
+const BASE_SPEED = 9; // cells per second
+const SIZES = {   // arena/royale grid side, reveal cell count
+  small:  { side: 80,  reveal: 70 * 70 },
+  medium: { side: 110, reveal: 95 * 95 },
+  large:  { side: 150, reveal: 120 * 120 }
+};
+const SPEEDS = { slow: 0.75, normal: 1, fast: 1.3, turbo: 1.65 };
+const ZONE = { delay: 5, shrink: 120, min: 7 };   // royale zone timing (seconds) and final radius (cells)
+const VEIL = '#25324c';
+const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const RGB = PALETTE.map(p => hexRgb(p[0]));
+const TRAIL = RGB.map(c => `rgba(${c[0]},${c[1]},${c[2]},0.55)`);
+
+// ================= Storage =================
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+// ================= Canvas =================
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+// ================= Grid =================
+let GX = 110, GY = 110, TOTAL = GX * GY;
+const owner = new Uint8Array(MAXC), trail = new Uint8Array(MAXC);
+const counts = new Int32Array(32);
+const seen = new Uint32Array(MAXC); let stamp = 0;
+const queue = new Int32Array(MAXC);
+const mm = document.createElement('canvas'); const mctx = mm.getContext('2d');
+let mimg = null, mmDirty = true;
+let picPix = null; // per-cell picture colors (reveal mode)
+
+function setOwner(c, v) {
+  const o = owner[c]; if (o === v) return;
+  if (o) counts[o]--; if (v) counts[v]++;
+  owner[c] = v;
+  const i = c * 4, d = mimg.data;
+  if (v === 1 && mode === 'reveal' && picPix) { d[i] = picPix[i]; d[i + 1] = picPix[i + 1]; d[i + 2] = picPix[i + 2]; d[i + 3] = 255; }
+  else if (v) { const k = RGB[(v - 1) % RGB.length]; d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255; }
+  else d[i + 3] = 0;
+  mmDirty = true;
+}
+
+// ================= Picture (reveal mode) =================
+let picCanvas = null, picLabel = 'Default picture', picIsDefault = true;
+function makeDefaultPic() {
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 1300;
+  const g = c.getContext('2d'), w = c.width, h = c.height;
+  let gr = g.createLinearGradient(0, 0, 0, h * 0.6);
+  gr.addColorStop(0, '#ff7a59'); gr.addColorStop(0.55, '#ffb35c'); gr.addColorStop(1, '#ffe29a');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff4d6'; g.beginPath(); g.arc(w * 0.68, h * 0.33, 95, 0, 7); g.fill();
+  const ridge = (base, amp, col, seed) => {
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += 10) {
+      const y = base - amp * (0.55 * Math.sin(x * 0.006 + seed) + 0.3 * Math.sin(x * 0.017 + seed * 2) + 0.15 * Math.sin(x * 0.041 + seed * 3));
+      g.lineTo(x, y);
+    }
+    g.lineTo(w, h); g.closePath(); g.fill();
+  };
+  ridge(h * 0.5, 120, '#c75b6b', 1);
+  ridge(h * 0.56, 100, '#8e3f68', 4);
+  ridge(h * 0.62, 70, '#5a2d5e', 7);
+  gr = g.createLinearGradient(0, h * 0.64, 0, h);
+  gr.addColorStop(0, '#ffb35c'); gr.addColorStop(1, '#3a2350');
+  g.fillStyle = gr; g.fillRect(0, h * 0.64, w, h * 0.36);
+  g.fillStyle = 'rgba(255,244,214,.55)';
+  for (let i = 0; i < 14; i++) { const y = h * 0.67 + i * 18, ww = 160 - i * 9; g.fillRect(w * 0.68 - ww / 2, y, ww, 4); }
+  g.fillStyle = '#22142e';
+  const pine = (x, y, s) => { g.beginPath(); g.moveTo(x, y - s * 3); g.lineTo(x + s, y); g.lineTo(x - s, y); g.closePath(); g.fill(); g.fillRect(x - s * 0.12, y, s * 0.24, s * 0.4); };
+  for (let i = 0; i < 9; i++) pine(30 + i * 42, h * 0.66 + (i % 3) * 8, 26 + (i * 7 % 13));
+  for (let i = 0; i < 6; i++) pine(w - 40 - i * 46, h * 0.65 + (i % 2) * 10, 30 + (i * 5 % 11));
+  g.strokeStyle = '#3a2350'; g.lineWidth = 5; g.lineCap = 'round';
+  for (const [bx, by] of [[260, 300], [320, 260], [390, 320]]) { g.beginPath(); g.moveTo(bx - 18, by); g.quadraticCurveTo(bx - 8, by - 12, bx, by); g.quadraticCurveTo(bx + 8, by - 12, bx + 18, by); g.stroke(); }
+  return c;
+}
+function setPicture(src, label, isDefault) {
+  const maxD = 1600, sc = Math.min(1, maxD / Math.max(src.width, src.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(src.width * sc)); c.height = Math.max(1, Math.round(src.height * sc));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  picCanvas = c; picLabel = label; picIsDefault = isDefault;
+  try { $('picThumb').src = c.toDataURL('image/jpeg', 0.7); } catch (e) {}
+  $('picName').textContent = label;
+}
+
+// ================= World =================
+let players = [], human = null, particles = [], feed = [];
+let gameTime = 0, realTime = 0, state = 'menu', mode = 'arena', diffKey = 'normal', DIFF = DIFFS.normal;
+let selfSafe = true, winT = 0, viewing = false;
+let goalPct = 100, timeLimit = 0, menuMode = 'arena';
+let showJoy = true, mmLeft = true;
+let sizeKey = 'medium', speedKey = 'normal', inverted = false, SPD = 1;
+let zoneR = 0, zoneR0 = 0, zoneTick = 0;
+let camX = GX / 2, camY = GY / 2, overAt = 0, deathInfo = null, leaderboard = [], lbTimer = 0;
+
+function makePlayer(id, name, isBot) {
+  const pal = PALETTE[id % PALETTE.length];
+  return { id, name, isBot, color: pal[0], dark: pal[1], trailColor: TRAIL[id % TRAIL.length],
+    x: 0, y: 0, ang: 0, want: 0, speed: BASE_SPEED * SPD, turn: (isBot ? 7 : 9.5) * SPD, alive: false,
+    cell: -1, lastHome: -1, trailCells: [], trailPts: [], kills: 0, maxPct: 0, cx: 0, cy: 0,
+    born: 0, died: 0, respawnAt: 0, ai: null };
+}
+
+function pickName() {
+  const used = new Set(players.filter(p => p && p.alive).map(p => p.name));
+  const free = BOT_NAMES.filter(n => !used.has(n));
+  return free[Math.random() * free.length | 0] || 'Bot';
+}
+
+// Returns false when no free spot exists (bot will retry later).
+function spawn(p, force) {
+  let sx = -1, sy = -1;
+  const m = 9;
+  // free land first, with less clearance when the map is crowded (e.g. 20 bots in Royale)
+  for (const cl of [7, 5, 4]) {
+    for (let t = 0; t < 300 && sx < 0; t++) {
+      const x = m + (Math.random() * (GX - 2 * m) | 0), y = m + (Math.random() * (GY - 2 * m) | 0);
+      let ok = true;
+      for (let dy = -cl; dy <= cl && ok; dy++) for (let dx = -cl; dx <= cl; dx++) {
+        const c = (y + dy) * GX + x + dx; if (owner[c] || trail[c]) { ok = false; break; }
+      }
+      if (ok) { sx = x; sy = y; }
+    }
+    if (sx >= 0) break;
+  }
+  if (sx < 0) {
+    // map is full: spawn on top of someone else's land, away from trails and heads
+    // (never on the player's land, so the player can still reach 100%)
+    for (let t = 0; t < 400 && sx < 0; t++) {
+      const x = m + (Math.random() * (GX - 2 * m) | 0), y = m + (Math.random() * (GY - 2 * m) | 0);
+      let ok = true;
+      for (let dy = -6; dy <= 6 && ok; dy++) for (let dx = -6; dx <= 6; dx++) {
+        const c = (y + dy) * GX + x + dx;
+        if (trail[c] || (human && p !== human && owner[c] === 1)) { ok = false; break; }
+      }
+      for (const q of players) if (ok && q && q.alive && q !== p && Math.hypot(q.x - x, q.y - y) < 12) ok = false;
+      if (ok) { sx = x; sy = y; }
+    }
+  }
+  if (sx < 0) { if (!force) return false; sx = GX >> 1; sy = GY >> 1; }
+  const v = p.id + 1, R = 4;
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++)
+    if (dx * dx + dy * dy <= R * R + 1) setOwner((sy + dy) * GX + sx + dx, v);
+  p.x = sx + 0.5; p.y = sy + 0.5; p.cx = p.x; p.cy = p.y;
+  p.cell = sy * GX + sx; p.lastHome = p.cell;
+  p.ang = p.want = Math.random() * Math.PI * 2;
+  p.alive = true; p.trailCells = []; p.trailPts = []; p.kills = 0; p.maxPct = 0; p.born = gameTime;
+  if (p.isBot) p.ai = newAI(p);
+  return true;
+}
+
+function setupGrid() {
+  if (mode === 'reveal' && picCanvas) {
+    const a = picCanvas.width / picCanvas.height;
+    const cells = SIZES[sizeKey].reveal;
+    GX = Math.round(Math.sqrt(cells * a)); GY = Math.round(cells / GX);
+    GX = Math.max(50, Math.min(160, GX)); GY = Math.max(50, Math.min(160, GY));
+    const t = document.createElement('canvas'); t.width = GX; t.height = GY;
+    const tc = t.getContext('2d'); tc.drawImage(picCanvas, 0, 0, GX, GY);
+    picPix = tc.getImageData(0, 0, GX, GY).data;
+  } else { GX = GY = SIZES[sizeKey].side; picPix = null; }
+  TOTAL = GX * GY;
+  mm.width = GX; mm.height = GY; mimg = mctx.createImageData(GX, GY);
+}
+
+function newWorld(withHuman, name) {
+  setupGrid();
+  owner.fill(0); trail.fill(0); counts.fill(0); mmDirty = true;
+  players = []; particles = []; feed = []; gameTime = 0; overAt = 0; deathInfo = null; winT = 0; viewing = false;
+  if (withHuman) { human = makePlayer(0, name, false); players[0] = human; }
+  else { human = null; players[0] = null; }
+  const nb = !withHuman ? DIFF.bots : mode === 'reveal' ? DIFF.revealBots : mode === 'royale' ? DIFF.royaleBots : DIFF.bots;
+  if (human) spawn(human, true);
+  for (let i = 1; i <= nb; i++) {
+    const b = makePlayer(i, '', true); b.speed = BASE_SPEED * DIFF.speed * SPD; players[i] = b; b.name = pickName(); spawn(b, true);
+  }
+  zoneR0 = zoneR = Math.hypot(GX, GY) / 2 + 2; zoneTick = 0;
+  const f = human || players[1]; camX = f.x; camY = f.y;
+  updateLeaderboard();
+}
+
+// ================= Rules =================
+function enterCell(p, c) {
+  const v = p.id + 1, t = trail[c];
+  if (t) {
+    if (t === v) {
+      if (!selfSafe) { kill(p, null, 'self'); return; }
+      p.trailPts.push([p.x, p.y]); return; // safe mode: pass over own trail
+    }
+    const q = players[t - 1]; if (q && q.alive) kill(q, p, 'cut');
+  }
+  if (owner[c] === v) {
+    if (p.trailCells.length) capture(p);
+    p.lastHome = c;
+  } else {
+    if (!p.trailCells.length) p.trailPts.push([p.x, p.y]);
+    trail[c] = v; p.trailCells.push(c); p.trailPts.push([p.x, p.y]);
+  }
+}
+
+function capture(p) {
+  const v = p.id + 1;
+  for (const c of p.trailCells) { if (trail[c] === v) trail[c] = 0; setOwner(c, v); }
+  p.trailCells = []; p.trailPts = [];
+  let x0 = GX, y0 = GY, x1 = -1, y1 = -1;
+  for (let y = 0; y < GY; y++) { const r = y * GX; for (let x = 0; x < GX; x++) if (owner[r + x] === v) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  if (x1 < 0) return;
+  x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(GX - 1, x1 + 1); y1 = Math.min(GY - 1, y1 + 1);
+  stamp++; let qh = 0, qt = 0;
+  const push = (x, y) => { const c = y * GX + x; if (seen[c] !== stamp && owner[c] !== v) { seen[c] = stamp; queue[qt++] = c; } };
+  for (let x = x0; x <= x1; x++) { push(x, y0); push(x, y1); }
+  for (let y = y0; y <= y1; y++) { push(x0, y); push(x1, y); }
+  while (qh < qt) {
+    const c = queue[qh++], x = c % GX, y = (c / GX) | 0;
+    if (x > x0) push(x - 1, y); if (x < x1) push(x + 1, y);
+    if (y > y0) push(x, y - 1); if (y < y1) push(x, y + 1);
+  }
+  for (let y = y0; y <= y1; y++) { const r = y * GX; for (let x = x0; x <= x1; x++) {
+    const c = r + x; if (owner[c] !== v && seen[c] !== stamp) setOwner(c, v); } }
+  for (const q of players) if (q && q.alive && q !== p && counts[q.id + 1] === 0) kill(q, p, 'area');
+}
+
+function kill(q, by, reason) {
+  if (!q.alive) return;
+  q.alive = false; q.died = gameTime;
+  const v = q.id + 1;
+  for (const c of q.trailCells) if (trail[c] === v) trail[c] = 0;
+  q.trailCells = []; q.trailPts = [];
+  // the killer inherits the victim's whole area
+  const heir = by && by.alive && by !== q ? by.id + 1 : 0;
+  for (let c = 0; c < TOTAL; c++) if (owner[c] === v) setOwner(c, heir);
+  burst(q.x, q.y, q.color);
+  if (by) { by.kills++; if (by === human) pushFeed('You eliminated ' + q.name + ' and took their area'); }
+  if (q === human) { deathInfo = { by, reason, rank: players.filter(p => p && p.alive).length + 1 }; overAt = realTime + 1.2; }
+  else {
+    // the bigger the player, the slower rivals come back (arena/blitz)
+    const share = human && human.alive ? counts[1] / TOTAL : 0;
+    q.respawnAt = gameTime + (2.5 + Math.random() * 3) * (1 + share * 6);
+  }
+}
+
+function pushFeed(text) { feed.push({ text, t: realTime }); if (feed.length > 3) feed.shift(); }
+
+// ================= Movement =================
+const angNorm = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+function stepPlayer(p, dt) {
+  const d = angNorm(p.want - p.ang), m = p.turn * dt;
+  p.ang = angNorm(p.ang + (d > m ? m : d < -m ? -m : d));
+  const dist = p.speed * dt, steps = Math.max(1, Math.ceil(dist / 0.3));
+  const ca = Math.cos(p.ang) * dist / steps, sa = Math.sin(p.ang) * dist / steps;
+  for (let i = 0; i < steps; i++) {
+    p.x = Math.min(GX - 0.01, Math.max(0.01, p.x + ca));
+    p.y = Math.min(GY - 0.01, Math.max(0.01, p.y + sa));
+    const c = (p.y | 0) * GX + (p.x | 0);
+    if (c !== p.cell) { p.cell = c; enterCell(p, c); if (!p.alive) return; }
+  }
+}
+
+// ================= Bot AI =================
+function newAI(b) {
+  const a = Math.min(1, Math.random() * DIFF.aggr * 1.4);
+  return { state: 'home', aggr: a, dir: 0, L1: 0, L2: 0, turnSign: 1, target: -1,
+    think: Math.random() * DIFF.think, fear: DIFF.fear * (1.2 - a * 0.5), hunt: 4 + a * 8, maxTrail: 22 + a * 30,
+    // anti-stuck watchdog
+    chk: 1.5, px: b.x, py: b.y, stuck: 0, escape: 0, escDir: 0, outT: 0, homeT: 0 };
+}
+function planExcursion(b, towardCenter) {
+  const ai = b.ai;
+  let base;
+  if (towardCenter) base = Math.atan2(GY / 2 - b.y, GX / 2 - b.x);
+  else { const dx = b.x - b.cx, dy = b.y - b.cy; base = Math.hypot(dx, dy) < 1 ? Math.random() * Math.PI * 2 : Math.atan2(dy, dx); }
+  ai.dir = base + (Math.random() - 0.5) * 1.8;
+  // never plan a trip straight into a wall: aim back toward the middle instead
+  if (!towardCenter && (wallDist(b, ai.dir) < 14 || zoneDanger(b, 18))) ai.dir = Math.atan2(GY / 2 - b.y, GX / 2 - b.x) + (Math.random() - 0.5) * 1.2;
+  ai.turnSign = Math.random() < 0.5 ? -1 : 1;
+  ai.L1 = (3 + Math.random() * 6 + ai.aggr * 4) | 0;
+  ai.L2 = (4 + Math.random() * 10 + ai.aggr * 6) | 0;
+  ai.homeT = 0;
+}
+function wallDist(p, a) {
+  const ca = Math.cos(a), sa = Math.sin(a);
+  const tx = ca > 1e-6 ? (GX - p.x) / ca : ca < -1e-6 ? -p.x / ca : 1e9;
+  const ty = sa > 1e-6 ? (GY - p.y) / sa : sa < -1e-6 ? -p.y / sa : 1e9;
+  return Math.min(tx, ty);
+}
+function nearestOwn(p) {
+  const v = p.id + 1, px = p.x | 0, py = p.y | 0;
+  for (let r = 1; r < 80; r++) {
+    let best = -1, bd = 1e9;
+    for (let dy = -r; dy <= r; dy++) {
+      const y = py + dy; if (y < 0 || y >= GY) continue;
+      const step = (dy === -r || dy === r) ? 1 : 2 * r;
+      for (let dx = -r; dx <= r; dx += step) {
+        const x = px + dx; if (x < 0 || x >= GX) continue;
+        const c = y * GX + x;
+        if (owner[c] === v && trail[c] !== v) { const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = c; } }
+      }
+    }
+    if (best >= 0) return best;
+  }
+  return -1;
+}
+function goHome(b, urgent) {
+  const ai = b.ai, v = b.id + 1; ai.state = 'return';
+  const t = (!urgent && owner[b.lastHome] === v) ? b.lastHome : nearestOwn(b);
+  ai.target = t >= 0 ? t : b.lastHome;
+}
+function threat(b) {
+  const tc = b.trailCells; if (tc.length < 2) return false;
+  const f2 = b.ai.fear * b.ai.fear;
+  for (const q of players) {
+    if (!q || !q.alive || q === b) continue;
+    let dx = q.x - b.x, dy = q.y - b.y; if (dx * dx + dy * dy < f2) return true;
+    for (let i = tc.length - 1; i >= 0; i -= 3) {
+      const c = tc[i]; dx = (c % GX) + 0.5 - q.x; dy = ((c / GX) | 0) + 0.5 - q.y;
+      if (dx * dx + dy * dy < f2) return true;
+    }
+  }
+  return false;
+}
+function prey(b) {
+  let best = -1, bd = b.ai.hunt * b.ai.hunt;
+  for (const q of players) {
+    if (!q || !q.alive || q === b || q.trailCells.length < 3) continue;
+    const tc = q.trailCells;
+    for (let i = 0; i < tc.length; i += 2) {
+      const c = tc[i], dx = (c % GX) + 0.5 - b.x, dy = ((c / GX) | 0) + 0.5 - b.y, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = c; }
+    }
+  }
+  return best;
+}
+const OFFS = [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4, -1.4, 1.8, -1.8, 2.3, -2.3, 2.8, -2.8];
+function blocked(p, a, look) {
+  const v = p.id + 1, ca = Math.cos(a), sa = Math.sin(a);
+  for (let d = 0.7; d <= look; d += 0.45) {
+    const x = p.x + ca * d, y = p.y + sa * d;
+    if (x < 0.6 || y < 0.6 || x > GX - 0.6 || y > GY - 0.6) return true;
+    const c = (y | 0) * GX + (x | 0);
+    if (c !== p.cell && trail[c] === v) return true;
+  }
+  return false;
+}
+function safeDir(p, want) {
+  for (const o of OFFS) { const a = want + o; if (!blocked(p, a, 3.2 * SPD)) return a; }
+  return want;
+}
+function botThink(b, dt) {
+  const ai = b.ai, v = b.id + 1, n = b.trailCells.length;
+  ai.think -= dt;
+
+  // --- watchdog: detect circling / getting nowhere ---
+  ai.chk -= dt;
+  if (ai.chk <= 0) {
+    ai.chk = 1.5;
+    const moved = Math.hypot(b.x - ai.px, b.y - ai.py); ai.px = b.x; ai.py = b.y;
+    ai.stuck = moved < 4 ? ai.stuck + 1 : 0;
+    if (ai.stuck >= 2) { ai.stuck = 0; ai.escape = 1.2; ai.escDir = Math.atan2(GY / 2 - b.y, GX / 2 - b.x) + (Math.random() - 0.5) * 2; }
+  }
+  if (n > 0) { ai.outT += dt; ai.homeT = 0; } else { ai.outT = 0; ai.homeT += dt; }
+
+  if (ai.escape > 0) {             // break out of a loop with a straight dash
+    ai.escape -= dt;
+    b.want = safeDir(b, ai.escDir);
+    if (ai.escape <= 0) { if (n > 0) goHome(b, true); else { ai.state = 'home'; planExcursion(b, true); } }
+    return;
+  }
+  if (zoneDanger(b, 5)) {          // royale: get back inside the safe zone first
+    b.want = safeDir(b, Math.atan2(GY / 2 - b.y, GX / 2 - b.x));
+    return;
+  }
+  if (n > 0 && ai.outT > 22) {     // far too long outside: head straight home
+    if (ai.state !== 'return' || owner[ai.target] !== v) goHome(b, true);
+    const tx = ai.target % GX + 0.5, ty = ((ai.target / GX) | 0) + 0.5;
+    b.want = Math.atan2(ty - b.y, tx - b.x);
+    return;
+  }
+
+  if (n === 0) {
+    if (ai.state !== 'home') { ai.state = 'home'; planExcursion(b, false); }
+    if (ai.homeT > 3.5) planExcursion(b, true);
+    b.want = ai.dir;
+  } else {
+    if (ai.state === 'home') ai.state = 'out1';
+    if (ai.state === 'out1' && n >= ai.L1) { ai.state = 'out2'; ai.dir += ai.turnSign * Math.PI / 2; }
+    if (ai.state === 'out2' && n >= ai.L1 + ai.L2) goHome(b, false);
+    if (ai.state !== 'return' && (n > ai.maxTrail || ai.outT > 14)) goHome(b, true);
+    if (ai.think <= 0) {
+      ai.think = DIFF.think;
+      if (ai.state !== 'return' && threat(b)) goHome(b, true);
+      else if (ai.state !== 'return' && ai.state !== 'attack' && ai.aggr > 0.35 && n < ai.maxTrail * 0.6) {
+        const t = prey(b); if (t >= 0) { ai.state = 'attack'; ai.target = t; }
+      }
+      if (ai.state === 'return' && owner[ai.target] !== v) goHome(b, true);
+      if (ai.state === 'attack' && (!trail[ai.target] || trail[ai.target] === v)) goHome(b, false);
+    }
+    if (ai.state === 'out1' || ai.state === 'out2') b.want = ai.dir;
+    else { const tx = ai.target % GX + 0.5, ty = ((ai.target / GX) | 0) + 0.5; b.want = Math.atan2(ty - b.y, tx - b.x); }
+  }
+  b.want = safeDir(b, b.want);
+}
+
+// ================= Particles =================
+function burst(x, y, color) {
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 6;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6 + Math.random() * 0.5, color });
+  }
+}
+function confetti() {
+  for (let i = 0; i < 120; i++) {
+    const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 18;
+    particles.push({ x: GX / 2, y: GY / 2, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 + Math.random(), color: PALETTE[i % PALETTE.length][0] });
+  }
+}
+
+// ================= Update =================
+function updateLeaderboard() {
+  leaderboard = players.filter(p => p && p.alive).sort((a, b) => counts[b.id + 1] - counts[a.id + 1]);
+}
+function update(dt) {
+  if (state !== 'win') {
+    gameTime += dt;
+    for (const p of players) {
+      if (!p) continue;
+      if (p.alive) { if (p.isBot) botThink(p, dt); stepPlayer(p, dt); }
+      else if (p.isBot && gameTime >= p.respawnAt && !(mode === 'royale' && human)
+               ) { p.name = pickName(); if (!spawn(p, false)) p.respawnAt = gameTime + 3; }
+    }
+    if (human && human.alive) {
+      const pct = counts[1] / TOTAL * 100; if (pct > human.maxPct) human.maxPct = pct;
+      if (mode === 'reveal' && state === 'play' && pct >= REVEAL_TARGET) winGame();
+      if (mode === 'royale' && state === 'play' && !players.some(p => p && p.isBot && p.alive)) winGame();
+      if (mode === 'arena' && state === 'play') {
+        if (pct >= goalPct - 1e-9) winGame('goal');
+        else if (timeLimit && gameTime - human.born >= timeLimit) {
+          updateLeaderboard();
+          const rank = leaderboard.indexOf(human) + 1;
+          if (rank === 1) winGame('time');
+          else { human.died = gameTime; deathInfo = { reason: 'time', rank }; overAt = realTime; }
+        }
+      }
+    }
+    if (mode === 'royale' && human) updateZone(dt);
+  } else winT += dt;
+  for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.93; q.vy *= 0.93; q.life -= dt; }
+  particles = particles.filter(q => q.life > 0);
+  lbTimer -= dt; if (lbTimer <= 0) { lbTimer = 0.4; updateLeaderboard(); }
+}
+
+// ================= Royale zone =================
+function updateZone(dt) {
+  const k = Math.max(0, Math.min(1, (gameTime - ZONE.delay) / ZONE.shrink));
+  zoneR = zoneR0 - (zoneR0 - ZONE.min) * k;
+  const cx = GX / 2, cy = GY / 2, r2 = zoneR * zoneR;
+  // players outside the zone are eliminated after a short grace time
+  for (const p of players) {
+    if (!p || !p.alive) continue;
+    const out = (p.x - cx) ** 2 + (p.y - cy) ** 2 > r2;
+    p.outZone = out ? (p.outZone || 0) + dt : 0;
+    if (p.outZone > 2) kill(p, null, 'zone');
+  }
+  // wipe land and trails outside the zone a few times per second
+  zoneTick -= dt; if (zoneTick > 0 || k <= 0) return; zoneTick = 0.4;
+  for (let y = 0; y < GY; y++) {
+    const dy2 = (y + 0.5 - cy) ** 2, r = y * GX;
+    if (dy2 <= r2 - (cx * cx)) continue; // whole row inside
+    for (let x = 0; x < GX; x++) {
+      const c = r + x;
+      if ((owner[c] || trail[c]) && (x + 0.5 - cx) ** 2 + dy2 > r2) { if (owner[c]) setOwner(c, 0); }
+    }
+  }
+  for (const q of players) if (q && q.alive && counts[q.id + 1] === 0) kill(q, null, 'zone');
+}
+const zoneDanger = (p, margin) => mode === 'royale' && human && Math.hypot(p.x - GX / 2, p.y - GY / 2) > zoneR - margin;
+
+// ================= Input =================
+let joy = null; const keys = new Set();
+cv.addEventListener('pointerdown', e => {
+  if (state === 'win' && viewing) { viewing = false; $('viewHint').classList.add('hidden'); show('win'); return; }
+  if (state !== 'play') return;
+  if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; return; }   // mouse: no joystick
+  joy = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY };
+});
+// Mouse (PC): the block heads toward the cursor, no click needed, like Paper.io 2.
+let view = { ox: 0, oy: 0, s: 1 }, mouse = null;   // mouse = last cursor position while steering by mouse
+function aimAt(cx, cy) {
+  if (!human || !human.alive) return;
+  const hx = view.ox + human.x * view.s, hy = view.oy + human.y * view.s;
+  if (Math.hypot(cx - hx, cy - hy) < view.s * 0.6) return;   // cursor on the block: keep heading
+  human.want = Math.atan2(cy - hy, cx - hx) + (inverted ? Math.PI : 0);
+}
+cv.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; return; }
+  if (!joy || e.pointerId !== joy.id) return;
+  joy.x = e.clientX; joy.y = e.clientY;
+  let dx = joy.x - joy.sx, dy = joy.y - joy.sy; const d = Math.hypot(dx, dy);
+  if (d > 70) { joy.sx = joy.x - dx / d * 70; joy.sy = joy.y - dy / d * 70; dx = joy.x - joy.sx; dy = joy.y - joy.sy; }
+  if (d > 8 && human && human.alive) human.want = Math.atan2(dy, dx) + (inverted ? Math.PI : 0);
+});
+const endJoy = e => { if (joy && e.pointerId === joy.id) joy = null; };
+cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
+const KEYMAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+function applyKeys() {
+  let x = 0, y = 0;
+  if (keys.has('l')) x--; if (keys.has('r')) x++; if (keys.has('u')) y--; if (keys.has('d')) y++;
+  if ((x || y) && human && human.alive) human.want = Math.atan2(y, x) + (inverted ? Math.PI : 0);
+}
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (KEYMAP[e.code]) { mouse = null; keys.add(KEYMAP[e.code]); applyKeys(); e.preventDefault(); }
+  if ((e.code === 'Escape' || e.code === 'KeyP') && (state === 'play' || state === 'pause')) togglePause();
+});
+addEventListener('keyup', e => { if (KEYMAP[e.code]) { keys.delete(KEYMAP[e.code]); applyKeys(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && human && human.alive) togglePause(); });
+
+// ================= Rendering =================
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+function render(dt) {
+  const reveal = mode === 'reveal' && picCanvas && human;
+  const sPlay = Math.max(12, Math.min(W, H) / 26);
+  const fade = state === 'win' ? ease(winT / 1.4) : 0;
+  const sFit = Math.min((W - 20) / GX, (H - 20) / GY);
+  // snap cell size and camera offset to whole device pixels, so tiles, grid lines
+  // and trails all move together without 1px shimmer (felt as stutter on PCs)
+  const sRaw = sPlay + (sFit - sPlay) * fade;
+  const s = fade > 0 ? sRaw : Math.max(1, Math.round(sRaw * DPR)) / DPR;
+
+  let tgt = null;
+  if (human) { if (human.alive) tgt = human; }
+  else tgt = leaderboard[0] || players.find(p => p && p.alive);
+  if (state === 'win') { camX += (GX / 2 - camX) * Math.min(1, dt * 4); camY += (GY / 2 - camY) * Math.min(1, dt * 4); }
+  else if (tgt && human) { camX = tgt.x; camY = tgt.y; }   // locked on the player: no swing when turning
+  else if (tgt) { const k = Math.min(1, dt * 3); camX += (tgt.x - camX) * k; camY += (tgt.y - camY) * k; }
+
+  ctx.fillStyle = reveal ? '#121a2b' : '#cfd8e3'; ctx.fillRect(0, 0, W, H);
+  const ox = Math.round((W / 2 - camX * s) * DPR) / DPR, oy = Math.round((H / 2 - camY * s) * DPR) / DPR;
+  view.ox = ox; view.oy = oy; view.s = s;
+  const x0 = Math.max(0, Math.floor(-ox / s)), x1 = Math.min(GX - 1, Math.floor((W - ox) / s));
+  const y0 = Math.max(0, Math.floor(-oy / s) - 1), y1 = Math.min(GY - 1, Math.floor((H - oy) / s));
+
+  if (reveal) {
+    // picture: draw only the visible part of it
+    const sx = x0 / GX * picCanvas.width, sy = y0 / GY * picCanvas.height;
+    const sw = (x1 - x0 + 1) / GX * picCanvas.width, sh = (y1 - y0 + 1) / GY * picCanvas.height;
+    ctx.drawImage(picCanvas, sx, sy, sw, sh, ox + x0 * s, oy + y0 * s, (x1 - x0 + 1) * s, (y1 - y0 + 1) * s);
+  } else {
+    ctx.fillStyle = '#f5f8fb'; ctx.fillRect(ox, oy, GX * s, GY * s);
+    if (s > 7) {
+      ctx.strokeStyle = '#e4e9ef'; ctx.lineWidth = 1 / DPR; ctx.beginPath();
+      for (let x = x0; x <= x1 + 1; x++) { const px = ox + x * s + 0.5 / DPR; ctx.moveTo(px, oy + y0 * s); ctx.lineTo(px, oy + (y1 + 1) * s); }
+      for (let y = y0; y <= y1 + 1; y++) { const py = oy + y * s + 0.5 / DPR; ctx.moveTo(ox + x0 * s, py); ctx.lineTo(ox + (x1 + 1) * s, py); }
+      ctx.stroke();
+    }
+  }
+
+  // territory, batched as horizontal runs
+  const mains = [], shades = [], veil = new Path2D();
+  for (let y = y0; y <= y1; y++) {
+    const r = y * GX, py = oy + y * s;
+    let x = x0;
+    while (x <= x1) {
+      const v = owner[r + x]; let e = x;
+      while (e < x1 && owner[r + e + 1] === v) e++;
+      const px = ox + x * s, w = (e - x + 1) * s + 0.6;
+      if (reveal) { if (v !== 1) veil.rect(px, py, w, s + 0.6); if (v > 1) (mains[v] || (mains[v] = new Path2D())).rect(px, py, w, s + 0.6); }
+      else if (v) (mains[v] || (mains[v] = new Path2D())).rect(px, py, w, s + 0.6);
+      x = e + 1;
+    }
+    // lips (cells whose lower neighbour has another owner)
+    x = x0;
+    while (x <= x1) {
+      const c = r + x, v = owner[c];
+      const lip = v && !(reveal && v === 1) && (y === GY - 1 || owner[c + GX] !== v);
+      if (!lip) { x++; continue; }
+      let e = x;
+      while (e < x1) { const c2 = r + e + 1; if (owner[c2] === v && (y === GY - 1 || owner[c2 + GX] !== v)) e++; else break; }
+      (shades[v] || (shades[v] = new Path2D())).rect(ox + x * s, py + s, (e - x + 1) * s + 0.6, s * 0.3);
+      x = e + 1;
+    }
+  }
+  const terrAlpha = reveal ? 1 - fade : 1;
+  if (reveal) {
+    ctx.globalAlpha = terrAlpha; ctx.fillStyle = VEIL; ctx.fill(veil);
+    ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = x0; x <= x1 + 1; x += 2) { const px = ox + x * s + 0.5 / DPR; ctx.moveTo(px, oy + y0 * s); ctx.lineTo(px, oy + (y1 + 1) * s); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = terrAlpha;
+  shades.forEach((p, v) => { if (p) { ctx.fillStyle = PALETTE[(v - 1) % PALETTE.length][1]; ctx.fill(p); } });
+  mains.forEach((p, v) => { if (p) { ctx.fillStyle = PALETTE[(v - 1) % PALETTE.length][0]; ctx.fill(p); } });
+
+  // royale zone
+  if (mode === 'royale' && human) {
+    const zx = ox + GX / 2 * s, zy = oy + GY / 2 * s, zr = zoneR * s;
+    ctx.fillStyle = 'rgba(190,30,60,.28)'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(zx + zr, zy); ctx.arc(zx, zy, zr, 0, Math.PI * 2, true); ctx.fill('evenodd');
+    ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(zx, zy, zr, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // trails
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.55;
+  for (const p of players) {
+    if (!p || !p.alive || !p.trailPts.length) continue;
+    ctx.strokeStyle = p.trailColor; ctx.beginPath();
+    const pts = p.trailPts; ctx.moveTo(ox + pts[0][0] * s, oy + pts[0][1] * s);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(ox + pts[i][0] * s, oy + pts[i][1] * s);
+    ctx.lineTo(ox + p.x * s, oy + p.y * s); ctx.stroke();
+  }
+
+  // heads
+  const fs = Math.max(11, s * 0.6) | 0;
+  ctx.font = `${Math.round(fs * 1.25)}px VT323, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const p of players) {
+    if (!p || !p.alive) continue;
+    const hx = ox + p.x * s, hy = oy + p.y * s, hs = s * 1.05;
+    if (hx < -s * 3 || hy < -s * 3 || hx > W + s * 3 || hy > H + s * 3) continue;
+    ctx.fillStyle = p.dark; rr(hx - hs / 2, hy - hs / 2 + s * 0.18, hs, hs, s * 0.08); ctx.fill();
+    ctx.fillStyle = p.color; rr(hx - hs / 2, hy - hs / 2, hs, hs, s * 0.08); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1.5, s * 0.08); ctx.stroke();
+    const ex = Math.cos(p.ang), ey = Math.sin(p.ang);
+    for (const sg of [-1, 1]) {
+      const cx = hx + ex * s * 0.16 - ey * s * 0.2 * sg, cy = hy + ey * s * 0.16 + ex * s * 0.2 * sg;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, s * 0.15, 0, 7); ctx.fill();
+      ctx.fillStyle = '#16233a'; ctx.beginPath(); ctx.arc(cx + ex * s * 0.06, cy + ey * s * 0.06, s * 0.075, 0, 7); ctx.fill();
+    }
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.strokeText(p.name, hx, hy - hs * 0.75); ctx.fillStyle = '#16233a'; ctx.fillText(p.name, hx, hy - hs * 0.75);
+  }
+  ctx.globalAlpha = 1;
+
+  // particles
+  for (const q of particles) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, q.life * 1.6)); ctx.fillStyle = q.color;
+    const z = Math.max(4, s * 0.35); ctx.fillRect(ox + q.x * s - z / 2, oy + q.y * s - z / 2, z, z);
+  }
+  ctx.globalAlpha = 1;
+
+  if (state === 'play' || state === 'pause' || state === 'over') drawHud(reveal);
+}
+
+function drawHud(reveal) {
+  const pad = 10;
+  let boxH = 0;
+  // leaderboard (arena only)
+  if (!reveal) {
+    const rows = leaderboard.slice(0, 5);
+    const showSelf = human && human.alive && !rows.includes(human);
+    const lw = Math.min(190, W * 0.46), lh = 22; boxH = 10 + (rows.length + (showSelf ? 1 : 0)) * lh;
+    ctx.fillStyle = 'rgba(13,22,38,.72)'; rr(pad, pad, lw, boxH, 0); ctx.fill();
+    ctx.font = '19px VT323, monospace'; ctx.textBaseline = 'middle';
+    const row = (p, i, rank) => {
+      const y = pad + 5 + i * lh + lh / 2;
+      ctx.fillStyle = p.color; rr(pad + 8, y - 6, 12, 12, 0); ctx.fill();
+      ctx.fillStyle = p === human ? '#ffcf33' : '#fff'; ctx.textAlign = 'left';
+      let nm = rank + '. ' + p.name; if (nm.length > 11) nm = nm.slice(0, 10) + '…';
+      ctx.fillText(nm, pad + 26, y);
+      ctx.textAlign = 'right'; ctx.fillText((counts[p.id + 1] / TOTAL * 100).toFixed(1) + '%', pad + lw - 8, y);
+    };
+    rows.forEach((p, i) => row(p, i, i + 1));
+    if (showSelf) row(human, rows.length, leaderboard.indexOf(human) + 1);
+  }
+
+  if (human) {
+    const pct = human.alive ? counts[1] / TOTAL * 100 : human.maxPct;
+    const txt = reveal ? pct.toFixed(1) + '% / ' + REVEAL_TARGET + '%'
+      : mode === 'arena' && goalPct < 100 ? pct.toFixed(1) + '% / ' + goalPct + '%' : pct.toFixed(2) + '%';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '18px "Press Start 2P", monospace';
+    const tw = Math.max(170, ctx.measureText(txt).width + 34), cx = W / 2;
+    const top = (!reveal && W < 520) ? pad + boxH + 8 : pad;
+    ctx.fillStyle = 'rgba(13,22,38,.72)'; rr(cx - tw / 2, top, tw, 64, 0); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(txt, cx, top + 23);
+    if (reveal) {
+      const bw = tw - 30, bx = cx - bw / 2, by = top + 44;
+      ctx.fillStyle = 'rgba(255,255,255,.2)'; rr(bx, by, bw, 9, 0); ctx.fill();
+      ctx.fillStyle = '#ffcf33'; rr(bx, by, bw * Math.min(1, pct / REVEAL_TARGET), 9, 0); ctx.fill();
+    } else {
+      ctx.font = '20px VT323, monospace'; ctx.fillStyle = '#ffcf33';
+      let sub = 'Kills: ' + human.kills;
+      if (mode === 'arena' && timeLimit && human.alive) sub += '  ·  ' + fmtTime(timeLimit - (gameTime - human.born));
+      if (mode === 'royale') {
+        sub += '  ·  Alive: ' + players.filter(p => p && p.alive).length;
+        if (human.alive && human.outZone > 0) { ctx.fillStyle = '#ff6b81'; sub = 'Get back in the zone!'; }
+        else if (gameTime < ZONE.delay) sub += '  ·  Zone in ' + Math.ceil(ZONE.delay - gameTime) + 's';
+      }
+      ctx.fillText(sub, cx, top + 49);
+    }
+    let fy = top + 84;
+    for (const f of feed) {
+      const age = realTime - f.t; if (age > 2.5) continue;
+      ctx.globalAlpha = Math.min(1, (2.5 - age) * 2); ctx.font = '22px VT323, monospace';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(22,35,58,.7)'; ctx.strokeText(f.text, cx, fy);
+      ctx.fillStyle = '#fff'; ctx.fillText(f.text, cx, fy); fy += 24;
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // minimap
+  if (mmDirty) { mctx.putImageData(mimg, 0, 0); mmDirty = false; }
+  const msz = Math.min(120, W * 0.3), k = msz / Math.max(GX, GY), mw = GX * k, mh = GY * k;
+  const mx = mmLeft ? pad + 4 : W - mw - pad, my = H - mh - pad;   // bottom-left by default: away from a right thumb
+  ctx.fillStyle = reveal ? 'rgba(37,50,76,.9)' : 'rgba(255,255,255,.75)'; rr(mx - 4, my - 4, mw + 8, mh + 8, 0); ctx.fill();
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(mm, mx, my, mw, mh); ctx.imageSmoothingEnabled = true;
+  if (mode === 'royale' && zoneR < zoneR0) {
+    ctx.save(); ctx.beginPath(); ctx.rect(mx, my, mw, mh); ctx.clip();
+    ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx + GX / 2 * k, my + GY / 2 * k, zoneR * k, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
+  // every opponent as a dot in its own color, the player on top in white
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff';
+  for (const p of players) {
+    if (!p || !p.alive || p === human) continue;
+    ctx.fillStyle = p.dark; ctx.beginPath(); ctx.arc(mx + p.x * k, my + p.y * k, 3, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  if (human && human.alive) {
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#16233a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(mx + human.x * k, my + human.y * k, 4.5, 0, 7); ctx.fill(); ctx.stroke();
+  }
+
+  if (joy && showJoy && state === 'play') {
+    // small, faint touch marker (visual aid only; steering logic uses a 70px range)
+    const kd = Math.hypot(joy.x - joy.sx, joy.y - joy.sy), kf = kd > 30 ? 30 / kd : 1;
+    ctx.strokeStyle = 'rgba(22,35,58,.18)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 30, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(22,35,58,.22)'; ctx.beginPath(); ctx.arc(joy.sx + (joy.x - joy.sx) * kf, joy.sy + (joy.y - joy.sy) * kf, 10, 0, 7); ctx.fill();
+  }
+}
+
+// ================= Screens =================
+function $(id) { return document.getElementById(id); }
+const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), win: $('win'), entry: $('entry'), board: $('board') };
+function show(name) { for (const k in screens) screens[k].classList.toggle('hidden', k !== name); $('pauseBtn').classList.toggle('hidden', name !== null || state !== 'play'); }
+const fmtTime = t => { t = Math.max(0, t) | 0; return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
+function refreshMenu() {
+  for (const b of document.querySelectorAll('.mode')) b.classList.toggle('on', b.dataset.m === menuMode);
+  $('picRow').classList.toggle('hidden', menuMode !== 'reveal');
+  $('howTxt').textContent = HOW[menuMode];
+  if (menuMode === 'blitz') { const w = parseInt(store.get('inkland_blitz_wins', '0')) || 0; $('bestTxt').textContent = w > 0 ? 'Blitz wins: ' + w : ''; }
+  else if (menuMode === 'arena') {
+    const b = parseFloat(store.get('inkland_best', '0')) || 0, w = parseInt(store.get('inkland_arena_wins', '0')) || 0;
+    $('bestTxt').textContent = [b > 0 ? 'Best area: ' + b.toFixed(2) + '%' : '', w > 0 ? 'Wins: ' + w : ''].filter(Boolean).join(' · ');
+  }
+  else if (menuMode === 'royale') { const w = parseInt(store.get('inkland_royale_wins', '0')) || 0; $('bestTxt').textContent = w > 0 ? 'Royale wins: ' + w : ''; }
+  else { const b = parseFloat(store.get('inkland_reveal_best', '0')) || 0; $('bestTxt').textContent = b > 0 ? 'Fastest reveal: ' + fmtTime(b) : ''; }
+}
+
+// menu options
+menuMode = store.get('inkland_mode', 'arena'); if (!HOW[menuMode]) menuMode = 'arena';
+sizeKey = store.get('inkland_size', 'medium'); if (!SIZES[sizeKey]) sizeKey = 'medium';
+speedKey = store.get('inkland_speed', 'normal'); if (!SPEEDS[speedKey]) speedKey = 'normal';
+inverted = store.get('inkland_inv', 'normal') === 'inverted';
+// Arena always plays to 100%; Blitz is Arena with a clock
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function refreshOptSum() {}
+diffKey = store.get('inkland_diff', 'normal'); if (!DIFFS[diffKey]) diffKey = 'normal';
+selfSafe = store.get('inkland_self', 'safe') !== 'deadly';
+function bindSeg(sel, isOn, onPick) {
+  const btns = document.querySelectorAll(sel);
+  for (const b of btns) {
+    b.classList.toggle('on', isOn(b));
+    b.addEventListener('click', () => { onPick(b); for (const o of btns) o.classList.toggle('on', o === b); });
+  }
+}
+bindSeg('#diff button', b => b.dataset.d === diffKey, b => { diffKey = b.dataset.d; store.set('inkland_diff', diffKey); refreshOptSum(); });
+$('safeChk').checked = selfSafe;
+$('safeChk').addEventListener('change', e => { selfSafe = e.target.checked; store.set('inkland_self', selfSafe ? 'safe' : 'deadly'); refreshOptSum(); });
+bindSeg('#sizeOpt button', b => b.dataset.v === sizeKey, b => { sizeKey = b.dataset.v; store.set('inkland_size', sizeKey); refreshOptSum(); });
+bindSeg('#speedOpt button', b => b.dataset.v === speedKey, b => { speedKey = b.dataset.v; store.set('inkland_speed', speedKey); refreshOptSum(); });
+$('invChk').checked = inverted;
+showJoy = store.get('klaim_joy', 'on') !== 'off';
+mmLeft = store.get('klaim_mm', 'left') !== 'right';
+bindSeg('#mmOpt button', b => (b.dataset.v === 'left') === mmLeft, b => { mmLeft = b.dataset.v === 'left'; store.set('klaim_mm', b.dataset.v); });
+$('joyChk').checked = showJoy;
+$('joyChk').addEventListener('change', e => { showJoy = e.target.checked; store.set('klaim_joy', showJoy ? 'on' : 'off'); });
+$('invChk').addEventListener('change', e => { inverted = e.target.checked; store.set('inkland_inv', inverted ? 'inverted' : 'normal'); refreshOptSum(); });
+refreshOptSum();
+for (const b of document.querySelectorAll('.mode')) b.addEventListener('click', () => { menuMode = b.dataset.m; store.set('inkland_mode', menuMode); refreshMenu(); });
+
+// picture picker (opens the phone gallery)
+$('picBtn').addEventListener('click', () => $('fileIn').click());
+$('fileIn').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => { setPicture(img, f.name.length > 22 ? f.name.slice(0, 20) + '…' : f.name, false); URL.revokeObjectURL(url); };
+  img.onerror = () => { $('picName').textContent = 'Could not open that image'; URL.revokeObjectURL(url); };
+  img.src = url; e.target.value = '';
+});
+
+function startGame() {
+  const name = 'YOU';
+  DIFF = DIFFS[diffKey]; SPD = SPEEDS[speedKey];
+  mode = menuMode === 'blitz' ? 'arena' : menuMode;
+  timeLimit = menuMode === 'blitz' ? BLITZ_TIME : 0; goalPct = 100;
+  if (mode === 'reveal' && !picCanvas) setPicture(makeDefaultPic(), 'Default picture', true);
+  newWorld(true, name);
+  state = 'play'; show(null);
+  try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); } catch (e) {}
+}
+function togglePause() {
+  if (state === 'play') { state = 'pause'; joy = null; show('pause'); }
+  else if (state === 'pause') { state = 'play'; show(null); }
+}
+function toMenu() {
+  mode = 'arena'; timeLimit = 0;            // the menu background is always an arena demo
+  const sk = sizeKey; sizeKey = 'medium';
+  state = 'menu'; DIFF = DIFFS.normal; SPD = 1; newWorld(false);
+  sizeKey = sk;
+  refreshMenu(); show('menu');
+}
+function showOver() {
+  state = 'over'; overAt = 0;
+  lastResult = makeResult(false);
+  const info = deathInfo || {};
+  $('overWhy').textContent = info.reason === 'self' ? 'You crossed your own trail.'
+    : info.reason === 'time' ? "Time's up! You finished #" + info.rank + ' on the leaderboard.'
+    : info.reason === 'zone' ? 'You were caught outside the safe zone.'
+    : info.reason === 'area' ? 'Your whole area was taken by ' + (info.by ? info.by.name : 'a rival') + '.'
+    : info.by ? 'Your trail was cut by ' + info.by.name + '.' : 'Game over.';
+  $('stArea').textContent = (mode === 'reveal' ? human.maxPct.toFixed(1) : human.maxPct.toFixed(2)) + '%';
+  $('stAreaLbl').textContent = mode === 'reveal' ? 'Revealed' : 'Best area';
+  $('stKills').textContent = human.kills;
+  $('stTime').textContent = fmtTime(human.died - human.born);
+  $('overTitle').textContent = info.reason === 'time' ? "TIME'S UP" : 'ELIMINATED';
+  let nb = false;
+  if (mode === 'arena') {
+    const best = parseFloat(store.get('inkland_best', '0')) || 0;
+    nb = human.maxPct > best; if (nb) store.set('inkland_best', human.maxPct.toFixed(4));
+  }
+  $('newBest').classList.toggle('hidden', !nb);
+  if (mode === 'royale' && info.rank) $('overWhy').textContent += ' You finished #' + info.rank + '.';
+  show('over');
+}
+function winGame(kind) {
+  state = 'win'; winT = 0; joy = null;
+  lastResult = makeResult(true);
+  const t = gameTime - human.born;
+  for (const p of players) if (p) { p.trailCells = []; p.trailPts = []; }
+  trail.fill(0);
+  confetti();
+  $('wTime').textContent = fmtTime(t); $('wKills').textContent = human.kills;
+  const isReveal = mode === 'reveal';
+  $('wTitle').innerHTML = isReveal ? 'Picture <span>revealed!</span>'
+    : mode === 'royale' ? 'Victory <span>royale!</span>'
+    : kind === 'time' ? "Time's up, <span>you win!</span>"
+    : goalPct >= 100 ? 'Map <span>conquered!</span>' : 'Goal <span>reached!</span>';
+  $('wSub').textContent = isReveal ? '' : mode === 'royale' ? 'You are the last one standing.'
+    : kind === 'time' ? 'You held the biggest area when the clock ran out.'
+    : 'You claimed ' + goalPct + '% of the map.';
+  $('viewBtn').classList.toggle('hidden', !isReveal);
+  if (isReveal) {
+    const best = parseFloat(store.get('inkland_reveal_best', '0')) || 0;
+    const nb = best === 0 || t < best; if (nb) store.set('inkland_reveal_best', t.toFixed(1));
+    $('wBest').textContent = 'New fastest reveal!'; $('wBest').classList.toggle('hidden', !nb);
+  } else {
+    const key = mode === 'royale' ? 'inkland_royale_wins' : timeLimit ? 'inkland_blitz_wins' : 'inkland_arena_wins';
+    const w = (parseInt(store.get(key, '0')) || 0) + 1; store.set(key, String(w));
+    $('wBest').textContent = (mode === 'royale' ? 'Royale wins: ' : timeLimit ? 'Blitz wins: ' : 'Arena wins: ') + w; $('wBest').classList.remove('hidden');
+    if (mode === 'arena') {
+      const best = parseFloat(store.get('inkland_best', '0')) || 0;
+      if (human.maxPct > best) store.set('inkland_best', human.maxPct.toFixed(4));
+    }
+  }
+  show(null);
+  setTimeout(() => { if (state === 'win' && !viewing) show('win'); }, 1800);
+}
+$('playBtn').addEventListener('click', startGame);
+$('overNext').addEventListener('click', afterGame);
+$('winNext').addEventListener('click', afterGame);
+$('boardAgain').addEventListener('click', startGame);
+$('boardMenu').addEventListener('click', () => { if (state === 'menu') show('menu'); else toMenu(); });
+$('scoresBtn').addEventListener('click', () => openBoard(menuMode, -1, false));
+$('saveBtn').addEventListener('click', saveEntry);
+$('quitBtn').addEventListener('click', toMenu);
+$('resumeBtn').addEventListener('click', togglePause);
+$('pauseBtn').addEventListener('click', togglePause);
+$('viewBtn').addEventListener('click', () => { viewing = true; show(null); $('viewHint').classList.remove('hidden'); });
+
+// ================= Arcade scoreboard =================
+// Local top-10 per mode, shared by everyone playing on this device.
+const SCORE_KEY = 'klaim_scores', CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+let lastResult = null, initials = ['A', 'A', 'A'], curSlot = 0;
+function loadScores() {
+  try { const s = JSON.parse(localStorage.getItem(SCORE_KEY) || '{}'); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
+}
+function saveScores(s) { try { localStorage.setItem(SCORE_KEY, JSON.stringify(s)); } catch (e) {} }
+const boardKey = () => mode === 'arena' ? (timeLimit ? 'blitz' : 'arena') : mode;
+// Builds the result of the match just finished: a sortable score and the text shown on the board.
+function makeResult(won) {
+  const t = Math.max(0, (won ? gameTime : human.died) - human.born), k = human.kills, pct = human.maxPct;
+  const key = boardKey();
+  let score, label;
+  if (key === 'reveal') {
+    if (won) { score = 1e7 - t * 10; label = fmtTime(t); }
+    else { score = pct * 1000; label = pct.toFixed(1) + '%'; }
+  } else if (key === 'royale') {
+    const rank = won ? 1 : (deathInfo && deathInfo.rank) || 99;
+    score = (100 - rank) * 100000 + k * 1000 + pct; label = '#' + rank;
+  } else { score = pct * 1000 + k; label = pct.toFixed(2) + '%'; }
+  return { key, score, label, kills: k };
+}
+function qualifies(r) {
+  const list = loadScores()[r.key] || [];
+  return list.length < 10 || r.score > list[list.length - 1].score;
+}
+function afterGame() {
+  if (lastResult && qualifies(lastResult)) openEntry();
+  else openBoard(lastResult ? lastResult.key : menuMode, -1, true);
+}
+function openEntry() {
+  const saved = store.get('klaim_initials', 'AAA');
+  initials = (saved + 'AAA').slice(0, 3).toUpperCase().split('').map(c => CHARS.includes(c) ? c : 'A');
+  curSlot = 0; drawInitials();
+  $('entryScore').textContent = lastResult.label + '  ·  ' + lastResult.kills + (lastResult.kills === 1 ? ' KILL' : ' KILLS');
+  show('entry');
+}
+function drawInitials() {
+  for (const b of document.querySelectorAll('#initials .ch')) b.textContent = initials[+b.dataset.s];
+  document.querySelectorAll('#initials .slot').forEach((s, i) => s.classList.toggle('cur', i === curSlot));
+}
+function stepChar(i, d) {
+  const n = CHARS.length, j = (CHARS.indexOf(initials[i]) - d + n) % n;
+  initials[i] = CHARS[j]; curSlot = i; drawInitials();
+}
+for (const b of document.querySelectorAll('#initials .arr')) b.addEventListener('click', () => stepChar(+b.dataset.s, +b.dataset.d));
+for (const b of document.querySelectorAll('#initials .ch')) b.addEventListener('click', () => { curSlot = +b.dataset.s; drawInitials(); });
+addEventListener('keydown', e => {
+  if (screens.entry.classList.contains('hidden')) return;
+  const c = e.key.length === 1 ? e.key.toUpperCase() : '';
+  if (CHARS.includes(c)) { initials[curSlot] = c; curSlot = Math.min(2, curSlot + 1); drawInitials(); }
+  else if (e.key === 'Backspace' || e.key === 'ArrowLeft') { curSlot = Math.max(0, curSlot - 1); drawInitials(); }
+  else if (e.key === 'ArrowRight') { curSlot = Math.min(2, curSlot + 1); drawInitials(); }
+  else if (e.key === 'ArrowUp') stepChar(curSlot, 1);
+  else if (e.key === 'ArrowDown') stepChar(curSlot, -1);
+  else if (e.key === 'Enter') saveEntry();
+  else return;
+  e.preventDefault();
+});
+function saveEntry() {
+  if (!lastResult) return;
+  const name = initials.join('');
+  store.set('klaim_initials', name);
+  const all = loadScores(), list = all[lastResult.key] || [];
+  const entry = { n: name, s: lastResult.score, l: lastResult.label, k: lastResult.kills, d: Date.now() };
+  list.push(entry); list.sort((a, b) => b.s - a.s); all[lastResult.key] = list.slice(0, 10);
+  saveScores(all);
+  const pos = all[lastResult.key].indexOf(entry);
+  lastResult = null;
+  openBoard(boardKeyFromResult(all, entry), pos, true);
+}
+function boardKeyFromResult(all, entry) { for (const k in all) if (all[k].includes(entry)) return k; return menuMode; }
+let boardMode = 'arena', boardHi = -1;
+function openBoard(key, hi, afterMatch) {
+  boardMode = key; boardHi = hi;
+  $('boardAgain').classList.toggle('hidden', !afterMatch);
+  $('boardMenu').textContent = afterMatch ? 'MAIN MENU' : 'BACK';
+  drawBoard(); show('board');
+}
+function drawBoard() {
+  for (const b of document.querySelectorAll('#boardTabs button')) b.classList.toggle('on', b.dataset.m === boardMode);
+  const list = loadScores()[boardMode] || [], ol = $('boardList');
+  ol.textContent = '';
+  if (!list.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No scores yet. Be the first!'; ol.appendChild(li); return; }
+  const head = document.createElement('li'); head.className = 'head';
+  for (const [c, t] of [['r', '#'], ['n', 'NAME'], ['k', 'KILLS'], ['s', boardMode === 'royale' ? 'PLACE' : boardMode === 'reveal' ? 'RESULT' : 'AREA']]) { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; head.appendChild(sp); }
+  ol.appendChild(head);
+  list.forEach((r, i) => {
+    const li = document.createElement('li'); if (i === boardHi) li.className = 'me';
+    const cells = [['r', String(i + 1)], ['n', String(r.n || '???').slice(0, 3)], ['k', String(r.k | 0)], ['s', String(r.l || '')]];
+    for (const [c, t] of cells) { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; li.appendChild(sp); }
+    ol.appendChild(li);
+  });
+}
+for (const b of document.querySelectorAll('#boardTabs button')) b.addEventListener('click', () => { boardMode = b.dataset.m; boardHi = -1; drawBoard(); });
+
+// ================= Main loop =================
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; realTime += dt;
+  if (mouse && state === 'play') aimAt(mouse.x, mouse.y);   // keep heading toward a still cursor
+  if (state !== 'pause') update(dt);
+  if (state === 'play' && overAt && realTime >= overAt) showOver();
+  render(dt);
+  requestAnimationFrame(frame);
+}
+toMenu();
+requestAnimationFrame(frame);
+}
+</script>
+<script>
+// Offline support: cache every game file on first visit (see sw.js)
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
