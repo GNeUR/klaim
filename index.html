@@ -79,6 +79,7 @@ details.opts[open] summary::after{content:'-'}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 #c99a00,0 4px 0 #060c17}
 .ghost{min-height:44px;padding:0 16px;background:transparent;color:#a9b6cc;font-size:10px}
 .ghost:hover{color:#fff}
+.ver{font-size:16px;color:#5b6b86;margin:0}
 .how{font-size:20px;line-height:1.1;color:#a9b6cc;max-width:340px;margin:0}
 .best{margin:0;font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.6;color:#ffcf33}
 .stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -172,6 +173,7 @@ details.opts[open] summary::after{content:'-'}
   <div class="linkrow"><button id="skinsBtn" class="ghost">SKINS</button><button id="scoresBtn" class="ghost">HIGH SCORES</button></div>
   <p class="best" id="bestTxt"></p>
   <p class="how" id="howTxt"></p>
+  <p class="ver" id="verTxt">v1.2.1</p>
 </div>
 
 <div id="pause" class="screen hidden">
@@ -1731,14 +1733,28 @@ function frame(now) {
   render(dt);
   requestAnimationFrame(frame);
 }
+window.klaimIdle = () => state === 'menu';   // lets the offline/update code reload only from the menu
 toMenu();
 requestAnimationFrame(frame);
 }
 </script>
 <script>
 // Offline support: cache every game file on first visit (see sw.js)
+// Updates: the app checks for a new version on launch and whenever it comes back to the screen;
+// once the new version is downloaded, the page reloads itself (only from the menu, never mid-game).
 if ('serviceWorker' in navigator) {
-  addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  const hadSW = !!navigator.serviceWorker.controller;
+  let pendingReload = false;
+  const reloadWhenIdle = () => {
+    if (!window.klaimIdle || window.klaimIdle()) location.reload();
+    else { pendingReload = true; setTimeout(reloadWhenIdle, 2000); }
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !pendingReload) reloadWhenIdle(); });
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
 }
 </script>
 </body>

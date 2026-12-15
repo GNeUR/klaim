@@ -2,7 +2,7 @@
 // Copyright (C) 2026 GNeUR
 // KLAIM service worker: makes the game work fully offline once installed.
 // When you change any game file, bump CACHE (e.g. klaim-v1.0.1) so phones download the new version.
-const CACHE = 'klaim-v1.2.0';
+const CACHE = 'klaim-v1.2.1';
 const FILES = [
   './',
   './index.html',
@@ -16,9 +16,9 @@ const FILES = [
   './fonts/vt323-latin-400-normal.woff2'
 ];
 
-// Install: download every game file into the cache.
+// Install: download every game file into the cache ('reload' skips the browser cache, so the files are always fresh).
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 // Activate: delete caches left by older versions.
