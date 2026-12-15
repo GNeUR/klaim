@@ -2,16 +2,16 @@
 // Copyright (C) 2026 GNeUR
 // KLAIM service worker: makes the game work fully offline once installed.
 // When you change any game file, bump CACHE (e.g. klaim-v1.0.1) so phones download the new version.
-const CACHE = 'klaim-v1.2.1';
+const CACHE = 'klaim-v1.2.2';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
+  './icons/pennant.svg',
+  './icons/pennant-192.png',
+  './icons/pennant-512.png',
+  './icons/pennant-maskable-512.png',
+  './icons/pennant-apple-touch.png',
   './fonts/press-start-2p-latin-400-normal.woff2',
   './fonts/vt323-latin-400-normal.woff2'
 ];
