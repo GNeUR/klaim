@@ -8,6 +8,10 @@ KLAIM is a Paper.io-style game with a pixel-art arcade look, inspired by classic
 <p align="center">
   <img src="docs/screenshots/menu.png" width="200" alt="Main menu">
   <img src="docs/screenshots/arena.png" width="200" alt="Arena mode">
+  <img src="docs/screenshots/teams.png" width="200" alt="Teams mode">
+</p>
+<p align="center">
+  <img src="docs/screenshots/world.png" width="200" alt="World Conflict mode">
   <img src="docs/screenshots/reveal.png" width="200" alt="Reveal mode">
   <img src="docs/screenshots/royale.png" width="200" alt="Royale mode">
 </p>
@@ -20,6 +24,8 @@ KLAIM is a Paper.io-style game with a pixel-art arcade look, inspired by classic
 | **Blitz** | Three minutes on the clock. Hold the biggest area when time runs out, or conquer the whole map first. |
 | **Reveal** | Your territory uncovers a hidden picture. Pick any image from your gallery (or use the built-in one) and reveal 75% of it. |
 | **Royale** | Fast and crowded: up to 20 rivals, no respawns, and a safe zone that keeps shrinking. Be the last one standing. |
+| **Teams** | Two to four teams. Your allies share your color and your land, and you can never cut a friend's trail. First team to 75% wins, or the biggest team when the 4 minutes are up. |
+| **World** | A real map of Europe or of the whole world. Sea can be crossed but never claimed. A country is yours when you hold half of its land: conquer enough countries to win. |
 
 ## How to play
 
@@ -27,11 +33,34 @@ KLAIM is a Paper.io-style game with a pixel-art arcade look, inspired by classic
 - Cross an enemy's trail to eliminate them and take their whole area.
 - Protect your own trail: if a rival crosses it, you are out.
 
+**Power-ups** appear on the map (they can be turned off in the options):
+
+| Power-up | Effect |
+|---|---|
+| ⚡ Speed | Move much faster for 5 seconds. |
+| 🛡 Shield | For 12 seconds, the first rival who cuts your trail does not eliminate you. |
+| 👻 Ghost | For 5 seconds, cross any trail freely and nobody can cut yours. |
+| 🧲 Magnet | Instantly claim all the land around you. |
+
 **Controls**
 - **Phone:** drag anywhere on the screen to steer.
 - **PC:** the block follows the mouse cursor, or use the arrow keys / WASD. `P` or `Esc` pauses.
 
-**Options:** difficulty, map size, speed, self-crossing (crossing your own trail is allowed when checked), inverted controls, the on-screen touch joystick and the minimap side (left or right).
+**Options:** difficulty, map size, speed, self-crossing (crossing your own trail is allowed when checked), inverted controls, the on-screen touch joystick, power-ups and the minimap side (left or right).
+
+## Skins
+
+Pick your color and dress up your block in the **Skins** screen. Everything is free: new skins unlock simply by playing.
+
+| Skins | Examples of how to unlock them |
+|---|---|
+| Territory patterns | Stripes, checks, dots, bricks: play 3 games, win any game, eliminate 25 rivals, reach 25% in Arena |
+| Hats | Cap, shades, crown, horns, flag: play 5 games, grab 10 power-ups, win Royale, win Teams, hold 10 countries |
+| Trails | Dashed, pixel, glow, rainbow: play 2 games, win Blitz, reveal a picture, win 10 games |
+
+<p align="center">
+  <img src="docs/screenshots/skins.png" width="200" alt="Skins">
+</p>
 
 ## High scores
 
@@ -58,6 +87,7 @@ An internet connection is needed only the first time. After that KLAIM starts fr
 ## Credits
 
 - Fonts: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38 and [VT323](https://fonts.google.com/specimen/VT323) by Peter Hull, both under the SIL Open Font License 1.1 (see `fonts/`).
+- World maps: country shapes from [Natural Earth](https://www.naturalearthdata.com/) (public domain), via the [world-atlas](https://github.com/topojson/world-atlas) package.
 - Inspired by Paper.io, Qix, Volfied and Gals Panic. KLAIM is an independent project and is not affiliated with any of them.
 
 ## License

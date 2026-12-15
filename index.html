@@ -38,7 +38,7 @@
 :root{--deep:#16233a;--ink:#fff;--acc:#ffcf33;--blue:#3d8bfd}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1626;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:VT323,ui-monospace,monospace;font-size:20px}
-canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh}
+#game{display:block;position:fixed;inset:0;width:100vw;height:100vh}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;background:rgba(13,22,38,.86);color:#fff;text-align:center;padding:20px;overflow-y:auto;touch-action:pan-y}
 .hidden{display:none!important}
@@ -51,11 +51,11 @@ button{font-family:'Press Start 2P',monospace;cursor:pointer;border:0;border-rad
 input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ffcf33;outline-offset:2px}
 input[type=text]{font-family:VT323,monospace;font-size:24px;padding:6px 14px;border:3px solid #2a3d5e;border-radius:0;width:min(360px,94vw);text-align:center;background:#0d1626;color:#fff}
 input[type=text]::placeholder{color:#6b7a94}
-.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(300px,80vw)}
-.mode{aspect-ratio:1/1;background:#1c2c47;color:#fff;border:3px solid #2a3d5e;box-shadow:0 4px 0 #060c17;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.mode svg{width:44%;height:auto;shape-rendering:crispEdges}
-.mode b{display:block;font-size:12px;font-weight:400}
-.mode small{display:block;font-family:VT323,monospace;font-size:18px;line-height:1;color:#a9b6cc}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(360px,94vw)}
+.mode{aspect-ratio:1/1;background:#1c2c47;color:#fff;border:3px solid #2a3d5e;box-shadow:0 4px 0 #060c17;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.mode svg{width:42%;height:auto;shape-rendering:crispEdges}
+.mode b{display:block;font-size:10px;font-weight:400}
+.mode small{display:block;font-family:VT323,monospace;font-size:16px;line-height:1;color:#a9b6cc}
 .mode.on{border-color:#3d8bfd;background:#203a63;box-shadow:0 4px 0 #2563c9}
 .mode.on b{color:#ffcf33}
 .pic{display:flex;align-items:center;gap:12px;background:#1c2c47;border:3px solid #2a3d5e;padding:6px;width:min(360px,94vw)}
@@ -102,7 +102,22 @@ details.opts[open] summary::after{content:'-'}
 .board li.head .s{text-align:right}
 .board li .k{color:#c9d3e3}
 .board li.empty{color:#6b7a94;justify-content:center;display:block;text-align:center}
-.tabs{width:min(340px,92vw)}
+.tabs{width:min(340px,92vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.swatches{display:flex;flex-wrap:wrap;gap:5px}
+.swatches button{width:26px;height:26px;padding:0;border:3px solid #0d1626}
+.swatches button.on{outline:3px solid #ffcf33;outline-offset:1px}
+.xrow{display:flex;align-items:center;gap:10px;width:min(360px,94vw);font-size:20px;color:#c9d3e3}
+.xrow .seg{flex:1}
+.skinprev{width:min(300px,80vw);height:auto;aspect-ratio:5/2;border:3px solid #2a3d5e;image-rendering:auto}
+.skinsec{font-family:'Press Start 2P',monospace;font-size:10px;color:#ffcf33;margin:8px 0 0}
+.skingrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(360px,94vw)}
+.skin{background:#1c2c47;border:3px solid #2a3d5e;color:#fff;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.skin canvas{width:64px;height:40px}
+.skin b{font-size:9px;font-weight:400}
+.skin small{font-family:VT323,monospace;font-size:15px;line-height:1;color:#a9b6cc}
+.skin.on{border-color:#ffcf33;background:#203a63}
+.skin.locked{opacity:.5;cursor:default}
+.linkrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #pauseBtn{position:fixed;top:10px;right:10px;width:44px;height:44px;background:#0d1626;border:3px solid #3d8bfd;color:#fff;font-size:11px}
 #viewHint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1626;border:3px solid #3d8bfd;color:#fff;padding:6px 14px;font-size:20px;pointer-events:none}
 </style>
@@ -120,6 +135,14 @@ details.opts[open] summary::after{content:'-'}
     <button class="mode" data-m="blitz"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="3" y="1" width="4" height="1" fill="#ffcf33"/><rect x="2" y="2" width="1" height="1" fill="#ffcf33"/><rect x="7" y="2" width="1" height="1" fill="#ffcf33"/><rect x="1" y="3" width="1" height="4" fill="#ffcf33"/><rect x="8" y="3" width="1" height="4" fill="#ffcf33"/><rect x="2" y="7" width="1" height="1" fill="#ffcf33"/><rect x="7" y="7" width="1" height="1" fill="#ffcf33"/><rect x="3" y="8" width="4" height="1" fill="#ffcf33"/><rect x="4" y="3" width="1" height="3" fill="#fff"/><rect x="5" y="5" width="2" height="1" fill="#fff"/></svg><b>BLITZ</b><small>3 minutes on the clock</small></button>
     <button class="mode" data-m="reveal"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="0" y="1" width="10" height="8" fill="#ffcf33"/><rect x="1" y="2" width="8" height="6" fill="#7fb3ff"/><rect x="6" y="3" width="2" height="1" fill="#fff4d6"/><rect x="2" y="5" width="2" height="3" fill="#22a34a"/><rect x="3" y="4" width="1" height="1" fill="#22a34a"/><rect x="4" y="6" width="5" height="2" fill="#15803d"/><rect x="5" y="5" width="2" height="1" fill="#15803d"/></svg><b>REVEAL</b><small>Uncover a picture</small></button>
     <button class="mode" data-m="royale"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="2" width="1" height="2" fill="#ffcf33"/><rect x="4" y="1" width="2" height="2" fill="#ffcf33"/><rect x="8" y="2" width="1" height="2" fill="#ffcf33"/><rect x="1" y="4" width="8" height="3" fill="#ffcf33"/><rect x="2" y="3" width="1" height="1" fill="#ffcf33"/><rect x="7" y="3" width="1" height="1" fill="#ffcf33"/><rect x="3" y="3" width="4" height="1" fill="#ffcf33"/><rect x="1" y="7" width="8" height="1" fill="#c99a00"/><rect x="4" y="5" width="2" height="1" fill="#ef4444"/></svg><b>ROYALE</b><small>Last one standing</small></button>
+    <button class="mode" data-m="teams"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="0" y="3" width="3" height="3" fill="#3d8bfd"/><rect x="0" y="6" width="3" height="1" fill="#2563c9"/><rect x="3" y="5" width="3" height="3" fill="#3d8bfd"/><rect x="3" y="8" width="3" height="1" fill="#2563c9"/><rect x="7" y="2" width="3" height="3" fill="#ef4444"/><rect x="7" y="5" width="3" height="1" fill="#b91c1c"/><rect x="1" y="4" width="1" height="1" fill="#fff"/><rect x="4" y="6" width="1" height="1" fill="#fff"/><rect x="8" y="3" width="1" height="1" fill="#fff"/></svg><b>TEAMS</b><small>Win with your allies</small></button>
+    <button class="mode" data-m="world"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="3" y="1" width="4" height="1" fill="#3d8bfd"/><rect x="2" y="2" width="6" height="1" fill="#3d8bfd"/><rect x="1" y="3" width="8" height="4" fill="#3d8bfd"/><rect x="2" y="7" width="6" height="1" fill="#3d8bfd"/><rect x="3" y="8" width="4" height="1" fill="#3d8bfd"/><rect x="2" y="3" width="2" height="2" fill="#22c55e"/><rect x="5" y="4" width="3" height="2" fill="#22c55e"/><rect x="4" y="7" width="2" height="1" fill="#22c55e"/><rect x="3" y="2" width="1" height="1" fill="#22c55e"/></svg><b>WORLD</b><small>Conquer countries</small></button>
+  </div>
+  <div class="xrow hidden" id="teamRow"><span>Teams</span>
+    <div class="seg" id="teamOpt" role="group" aria-label="Number of teams"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+  </div>
+  <div class="xrow hidden" id="wmapRow"><span>Map</span>
+    <div class="seg" id="wmapOpt" role="group" aria-label="World map"><button data-v="europe">EUROPE</button><button data-v="world">WORLD</button></div>
   </div>
   <div class="pic" id="picRow">
     <img id="picThumb" alt="Selected picture">
@@ -141,11 +164,12 @@ details.opts[open] summary::after{content:'-'}
         <label><input type="checkbox" id="safeChk"> Self-crossing</label>
         <label><input type="checkbox" id="invChk"> Inverted controls</label>
         <label><input type="checkbox" id="joyChk"> Show touch joystick</label>
+        <label><input type="checkbox" id="puChk"> Power-ups</label>
       </div>
     </div>
   </details>
   <button id="playBtn" class="big">PLAY</button>
-  <button id="scoresBtn" class="ghost">HIGH SCORES</button>
+  <div class="linkrow"><button id="skinsBtn" class="ghost">SKINS</button><button id="scoresBtn" class="ghost">HIGH SCORES</button></div>
   <p class="best" id="bestTxt"></p>
   <p class="how" id="howTxt"></p>
 </div>
@@ -165,6 +189,7 @@ details.opts[open] summary::after{content:'-'}
     <div><b id="stTime">0:00</b><span>Time</span></div>
   </div>
   <p id="newBest" class="best hidden">New personal best!</p>
+  <p id="unlockOver" class="best hidden"></p>
   <button id="overNext" class="big">NEXT</button>
 </div>
 
@@ -176,6 +201,7 @@ details.opts[open] summary::after{content:'-'}
     <div><b id="wKills">0</b><span>Kills</span></div>
   </div>
   <p id="wBest" class="best hidden"></p>
+  <p id="unlockWin" class="best hidden"></p>
   <button id="winNext" class="big">NEXT</button>
   <button id="viewBtn" class="ghost">VIEW PICTURE</button>
 </div>
@@ -192,9 +218,26 @@ details.opts[open] summary::after{content:'-'}
   <button id="saveBtn" class="big">SAVE</button>
 </div>
 
+<div id="skins" class="screen hidden">
+  <h2>SKINS</h2>
+  <canvas id="skinPrev" class="skinprev" width="600" height="240" aria-label="Preview of your look"></canvas>
+  <p class="best" id="skinCount"></p>
+  <p class="skinsec">COLOR</p>
+  <div class="swatches" id="colorOpt" role="group" aria-label="Your color"></div>
+  <p class="skinsec">PATTERN</p>
+  <div class="skingrid" id="skin-pattern"></div>
+  <p class="skinsec">HAT</p>
+  <div class="skingrid" id="skin-hat"></div>
+  <p class="skinsec">TRAIL</p>
+  <div class="skingrid" id="skin-trail"></div>
+  <p class="how">Locked skins show how to earn them. Progress is saved on this device.</p>
+  <button id="skinsDone" class="big">DONE</button>
+</div>
+
 <div id="board" class="screen hidden">
   <h2>HIGH <span>SCORES</span></h2>
-  <div class="seg tabs" id="boardTabs" role="group" aria-label="Scoreboard mode"><button data-m="arena">ARENA</button><button data-m="blitz">BLITZ</button><button data-m="reveal">REVEAL</button><button data-m="royale">ROYALE</button></div>
+  <div class="seg tabs" id="boardTabs" role="group" aria-label="Scoreboard mode"><button data-m="arena">ARENA</button><button data-m="blitz">BLITZ</button><button data-m="reveal">REVEAL</button><button data-m="royale">ROYALE</button><button data-m="teams">TEAMS</button><button data-m="world">WORLD</button></div>
+  <p class="sub hidden" id="boardNote"></p>
   <ol class="board" id="boardList"></ol>
   <button id="boardAgain" class="big">PLAY AGAIN</button>
   <button id="boardMenu" class="ghost">MAIN MENU</button>
@@ -222,10 +265,62 @@ const DIFFS = {
   hard:   { bots: 12, revealBots: 7, royaleBots: 20, aggr: 0.9,  fear: 7,   speed: 1.0,  think: 0.15 }
 };
 const BLITZ_TIME = 180;           // seconds in a Blitz match
+const TEAMS_TIME = 240;           // seconds in a Teams match
+const TEAM_WIN = 75;              // % of the map a team needs to win early
+const TEAM_SIZE = { easy: 3, normal: 4, hard: 5 };   // players per team, the human included
+const TEAM_COLORS = [1, 2, 3, 4, 7, 11, 5, 0];        // palette indexes used for the rival teams
+const PLAYER_COLORS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13];   // colors the player can pick
+// World Conflict: a country counts as yours when you own at least half of its land.
+const WORLD_GOAL = { europe: 0.4, world: 0.3 };      // share of countries needed to win
+const SEA = '#a9cdee', LAND = '#f5f2ea';
+// Country grids rasterized from Natural Earth data (world-atlas, public domain): cell value = country index, 0 = sea.
+const MAPS = {"europe":{"w":130,"h":113,"names":["\u00c5land","Albania","Algeria","Andorra","Armenia","Austria","Belarus","Belgium","Bosnia and Herz.","Bulgaria","Croatia","Cyprus","Czechia","Denmark","Estonia","Finland","France","Georgia","Germany","Greece","Greenland","Hungary","Iceland","Iran","Iraq","Ireland","Italy","Kosovo","Latvia","Lebanon","Lithuania","Luxembourg","Macedonia","Moldova","Montenegro","Morocco","N. Cyprus","Netherlands","Norway","Poland","Portugal","Romania","Russia","Serbia","Slovakia","Slovenia","Spain","Sweden","Switzerland","Syria","Tunisia","Turkey","Ukraine","United Kingdom"],"rle":"l.6,0.3h,l.5,0.o,13.1,0.1r,13.1,0.2,13.2,0.x,l.4,0.2a,13.3,0.1,13.2,0.1,13.1,0.1,13.5,0.38,13.5,0.1,13.a,0.q,l.5,0.24,13.2,0.4,13.a,g.1,13.3,0.t,l.2,0.26,13.1,0.1,13.2,0.1,13.a,g.5,13.4,17.4,0.m,l.1,0.25,13.g,g.7,13.1,17.7,0.2o,13.1,0.3,13.5,1c.1,g.2,13.7,g.6,17.e,0.2h,13.4,0.1,13.6,1c.2,g.3,13.1,g.2,13.1,g.7,17.h,0.2e,13.3,0.1,13.3,1c.9,g.a,17.j,0.a,17.2,0.23,13.1,0.1,13.1,1c.1,13.1,1c.a,g.b,17.k,0.8,17.1,0.23,13.2,1c.d,g.c,17.l,0.5,17.2,0.21,13.4,1c.e,g.a,17.m,0.5,17.2,0.20,13.5,1c.e,g.a,17.m,0.6,17.1,0.1z,13.5,1c.f,g.a,17.7,0.2,17.c,0.7,17.1,0.4,n.1,0.b,n.1,0.1i,13.4,1c.f,g.b,17.8,0.4,17.8,0.3,17.3,0.1,17.2,0.2,n.2,0.1,n.2,0.3,n.2,0.1,n.6,0.1f,13.4,1c.h,g.b,17.9,0.c,17.7,0.3,n.3,0.3,n.b,0.1c,13.1,0.1,13.3,1c.f,0.4,g.a,17.9,0.a,17.9,0.5,n.g,0.1c,13.4,1c.d,0.7,g.9,17.8,0.a,17.a,0.5,n.g,0.1b,13.5,1c.d,0.6,g.1,0.1,g.7,17.a,0.4,17.1,0.5,17.9,0.5,n.f,0.1c,13.4,1c.e,0.6,g.a,17.9,0.4,17.4,0.1,17.a,0.6,n.d,0.1b,13.7,1c.d,0.5,g.b,17.a,0.5,17.d,0.5,n.b,0.1d,13.5,1c.f,0.5,g.d,17.b,0.3,17.d,0.8,n.5,0.1d,13.1,0.1,13.2,0.1,13.2,1c.f,0.5,g.d,17.s,0.1p,13.8,1c.d,0.6,g.g,17.q,0.1o,13.9,1c.c,0.6,g.i,17.p,0.1p,13.8,1c.b,0.6,g.j,17.p,0.1l,13.c,1c.a,0.7,g.i,17.q,0.1k,13.d,1c.a,0.7,g.h,17.r,0.1k,13.d,1c.a,0.7,g.g,17.s,0.1k,13.e,1c.8,0.8,g.f,17.t,0.1l,13.2,0.1,13.a,1c.8,0.8,g.e,17.u,0.1k,13.d,1c.9,0.8,g.d,17.v,0.1k,13.e,1c.a,0.8,g.7,0.5,17.u,0.1k,13.1,0.1,13.c,1c.b,0.3,1.1,0.3,g.4,0.a,17.s,0.1l,13.b,1c.e,0.g,17.w,0.1k,13.c,1c.c,0.b,f.8,17.v,0.14,1i.1,0.g,13.8,0.3,1c.c,0.8,f.1,0.1,f.8,17.w,0.1l,13.7,0.3,1c.b,0.a,f.1,0.1,f.7,17.x,0.y,1i.1,0.2,1i.4,0.h,13.5,0.4,1c.a,0.a,f.2,0.1,f.8,17.w,0.x,1i.2,0.1,1i.3,0.k,13.2,0.7,1c.9,0.a,f.1,0.4,f.6,17.w,0.10,1i.3,0.t,1c.9,0.4,1c.1,0.a,t.3,f.3,17.w,0.y,1i.1,0.1,1i.7,0.m,e.1,0.3,1c.8,0.3,1c.2,0.4,t.3,0.3,t.6,17.w,0.10,1i.7,0.j,e.4,0.3,1c.8,0.3,1c.1,0.5,t.4,0.1,t.7,17.w,0.z,1i.7,0.k,e.1,0.1,e.2,0.4,1c.8,0.8,t.c,17.w,0.z,1i.6,0.l,e.5,0.3,1c.6,0.9,t.e,17.v,0.10,1i.5,0.l,e.3,0.4,e.1,1c.4,0.c,v.8,t.4,7.2,17.u,0.y,1i.1,0.2,1i.6,0.j,e.3,0.2,e.3,0.1,1c.2,0.d,v.9,t.1,7.7,17.r,0.12,1i.5,0.j,e.2,0.1,e.1,0.1,e.2,0.1,1c.3,0.c,v.b,7.8,17.q,0.v,q.1,0.1,1i.2,0.2,1i.7,0.i,e.2,0.1,e.1,0.2,e.1,0.5,e.1,0.b,17.1,v.8,7.9,17.q,0.u,q.2,1i.4,0.4,1i.4,0.j,j.2,0.2,e.1,0.b,14.2,0.2,17.6,v.5,7.a,17.q,0.v,1i.5,0.4,1i.5,0.i,j.2,0.6,j.1,0.5,14.4,0.2,14.1,17.5,v.5,7.a,17.q,0.s,q.6,1i.1,0.6,1i.5,0.h,j.4,0.1,j.4,0.2,14.g,v.3,7.c,17.p,0.s,q.7,0.6,1i.5,0.g,j.b,14.h,7.g,17.o,0.s,q.7,0.6,1i.6,0.d,j.d,14.h,7.h,17.n,0.t,q.6,0.3,1i.9,0.8,12.5,j.d,14.i,7.e,17.p,0.t,q.6,0.4,1i.a,0.6,12.5,j.d,14.i,7.e,17.p,0.s,q.7,0.4,1i.b,0.5,12.4,j.e,14.h,7.f,17.p,0.s,q.5,0.5,1i.b,0.5,12.5,j.f,14.g,7.f,17.1,1h.4,17.k,0.s,q.3,0.6,1i.b,0.6,12.3,j.h,14.g,7.2,1h.4,7.7,1h.7,17.k,0.14,1i.8,0.5,12.5,j.g,14.g,1h.b,7.1,1h.8,17.k,0.13,1i.a,0.2,8.6,12.1,j.g,14.h,1h.l,17.i,0.12,1i.6,0.5,h.2,8.6,12.1,j.e,d.3,14.g,1h.l,17.i,0.11,1i.3,0.9,h.4,8.5,j.d,d.6,14.e,1h.l,17.i,0.10,1i.1,0.c,h.5,8.3,w.1,j.b,d.a,14.b,1h.q,17.e,0.1b,h.9,8.1,w.1,j.c,d.b,14.8,1h.u,17.b,0.17,h.1,0.3,h.a,w.1,j.c,d.b,19.2,14.6,1h.w,17.9,0.17,h.g,j.c,d.9,19.8,14.1,1h.w,17.9,0.14,h.1,0.3,h.h,j.b,d.2,6.2,d.2,19.a,1h.w,17.a,0.12,h.n,j.a,6.7,19.6,m.3,19.1,1h.w,17.a,0.12,h.n,j.9,6.8,19.5,m.5,1h.7,16.2,y.3,1h.k,17.a,0.14,h.k,j.a,6.8,m.1,19.2,m.8,16.3,1h.1,16.4,y.4,1h.h,17.c,0.16,h.h,1d.5,6.1,j.1,6.1,j.1,6.9,m.a,16.b,y.3,1h.g,17.d,0.16,h.h,1d.5,6.d,m.a,16.b,y.3,1h.4,0.1,1h.b,17.1,0.1,17.b,0.17,h.f,1d.8,6.1,r.2,6.7,1a.1,m.9,16.d,y.3,1h.d,0.3,17.c,0.17,h.f,1d.7,r.7,1a.1,6.1,1a.3,m.9,16.d,y.1,1h.1,y.1,1h.2,0.1,1h.7,0.5,17.d,0.18,h.f,1d.2,r.1,1d.1,r.9,1a.3,b.3,m.5,18.1,16.f,y.1,1h.3,0.3,1h.5,0.7,17.c,0.18,h.f,r.d,1a.3,b.4,m.2,18.4,16.e,y.1,1h.2,0.6,17.3,0.6,17.d,0.18,h.g,r.9,0.3,b.2,1a.1,b.7,18.3,16.e,1h.3,0.5,17.5,0.4,17.e,0.18,h.f,r.a,0.3,b.5,9.2,b.3,18.4,16.g,0.7,17.l,0.18,h.f,r.a,0.5,b.2,9.6,18.4,16.f,0.8,17.3,0.4,17.e,0.18,h.f,r.a,0.6,b.1,9.6,18.6,16.c,0.9,17.1,0.7,17.d,0.18,h.h,r.1,0.2,r.6,0.5,b.2,9.6,18.5,a.1,16.7,a.1,16.3,0.j,17.b,0.18,h.g,r.1,0.4,r.6,0.4,b.2,9.5,18.6,a.3,16.3,a.5,16.1,0.k,17.a,0.v,1b.6,0.2,1b.1,0.4,h.f,0.7,r.6,0.5,b.1,9.4,18.6,a.b,0.l,17.1,i.1,17.8,0.t,1b.f,h.8,0.5,h.1,0.8,r.6,0.5,b.2,9.2,z.2,18.6,a.9,0.o,i.4,17.4,0.u,1b.f,h.7,0.e,r.6,0.7,b.1,9.1,z.3,s.2,18.2,a.a,0.p,i.4,17.3,0.u,1b.j,4.1,h.2,0.b,h.1,0.3,r.6,0.8,z.2,2.1,s.3,18.1,a.a,0.q,i.6,0.u,1b.m,0.a,h.2,0.4,r.6,0.8,2.3,x.3,a.a,0.q,i.6,0.u,15.4,1b.i,0.b,h.1,0.5,r.7,0.7,2.2,x.4,a.7,1g.2,0.9,1g.5,0.c,i.6,0.u,15.5,1b.g,0.c,h.1,0.6,r.6,0.7,2.1,x.5,a.2,k.1,a.3,k.1,1g.3,0.7,1g.8,0.9,1g.1,i.1,1g.1,i.4,0.u,15.4,1b.f,0.e,r.1,0.8,r.6,0.5,2.2,x.4,k.6,1g.8,0.2,1g.a,0.7,1g.5,i.1,5.2,0.u,15.4,1b.e,0.e,r.2,0.9,r.6,0.3,2.3,k.7,0.2,k.1,1g.2,0.4,1g.r,5.2,0.u,15.4,1b.d,0.f,r.3,0.9,r.6,0.2,2.3,k.3,0.1,k.2,0.9,1g.r,5.3,0.u,15.3,1b.e,0.f,r.2,0.a,r.3,0.3,r.1,0.2,2.2,k.3,0.2,k.1,0.3,1g.1,0.1,1g.w,5.2,0.u,15.4,1b.c,0.g,r.2,0.c,r.1,0.3,r.1,0.3,k.5,0.4,k.1,0.1,1g.y,5.1,0.t,15.4,1b.d,0.6,1b.1,0.9,r.2,0.c,r.2,0.6,k.5,0.6,1g.y,o.1,0.t,15.4,1b.d,0.g,r.1,0.d,r.2,0.7,k.5,0.4,k.2,1g.w,o.2,0.t,15.4,1b.e,0.12,k.5,0.7,1g.w,o.1,0.t,15.4,1b.d,0.u,r.1,0.9,k.5,0.3,k.1,1g.y,o.1,0.u,15.4,1b.b,0.u,r.2,0.a,k.1,0.1,k.3,0.4,1g.x,o.1,0.u,15.3,1b.c,0.p,r.5,0.b,k.3,0.3,k.1,0.4,1g.w,o.1,0.u,15.3,1b.b,0.r,r.4,0.c,k.3,0.7,1g.w,o.1,0.u,15.3,0.1,1b.9,0.k,1f.2,0.7,r.3,0.c,k.2,0.9,1g.q,1e.1,p.4,1g.1,0.z,1b.8,0.a,3.3,0.2,3.4,1f.5,0.6,r.2,0.d,k.1,0.5,k.1,0.3,1g.5,0.1,1g.9,0.1,1g.3,1e.1,1g.3,1e.4,p.5,0.z,1b.3,0.b,3.d,1f.5,0.x,1g.3,0.3,1g.4,0.3,1g.1,1e.9,p.7,0.z,1b.2,0.a,3.f,1f.4,0.w,k.1,0.2,1g.1,0.5,1g.2,0.4,1g.1,1e.9,p.7,0.10,10.1,0.9,3.g,1f.4,0.1b,1g.1,1e.9,p.7,0.z,10.2,0.7,3.i,1f.5,0.n,k.1,0.m,1e.a,p.7,0.z,10.3,0.1,10.2,0.2,3.j,1f.5,0.o,k.3,0.e,11.1,0.4,1e.a,p.7,0.z,10.8,3.j,1f.5,0.14,c.2,0.4,1e.a,p.7,0.y,10.9,3.i,1f.5,0.1b,u.1,1e.9,p.7,0.y,10.9,3.i,1f.4,0.1c,u.1,1e.8,p.8"},"world":{"w":200,"h":74,"names":["Afghanistan","Algeria","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bangladesh","Belarus","Belgium","Belize","Benin","Bolivia","Bosnia and Herz.","Botswana","Brazil","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Central African Rep.","Chad","Chile","China","Colombia","Congo","Costa Rica","C\u00f4te d'Ivoire","Croatia","Cuba","Czechia","Dem. Rep. Congo","Denmark","Djibouti","Dominican Rep.","Ecuador","Egypt","El Salvador","Eq. Guinea","Eritrea","Estonia","Ethiopia","Fiji","Finland","Fr. S. Antarctic Lands","France","Gabon","Georgia","Germany","Ghana","Greece","Greenland","Guatemala","Guinea","Guinea-Bissau","Guyana","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Japan","Jordan","Kazakhstan","Kenya","Kosovo","Kyrgyzstan","Laos","Latvia","Lesotho","Liberia","Libya","Lithuania","Macedonia","Madagascar","Malawi","Malaysia","Mali","Mauritania","Mexico","Moldova","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Caledonia","New Zealand","Nicaragua","Niger","Nigeria","North Korea","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","S. Sudan","Saudi Arabia","Senegal","Serbia","Sierra Leone","Slovakia","Slovenia","Somalia","Somaliland","South Africa","South Korea","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States of America","Uruguay","Uzbekistan","Venezuela","Vietnam","W. Sahara","Yemen","Zambia","Zimbabwe"],"rle":"0.x,o.2,0.b,o.1,0.4,o.5,0.5,1k.t,0.i,2x.2,0.1a,3a.2,0.25,o.6,0.3,o.c,0.b,1k.m,0.16,3a.3,0.f,3a.e,0.d,3a.4,0.1,3a.2,0.1c,o.5,0.5,o.1,0.2,o.2,0.1,o.2,0.2,o.1,0.1,o.4,0.c,1k.j,0.16,3a.2,0.d,3a.l,0.2,3a.3,0.7,3a.2,0.1e,o.3,0.1,o.8,0.2,o.2,0.1,o.1,0.2,o.9,0.a,1k.i,0.16,3a.2,0.7,3a.2,0.1,3a.v,0.1,3a.1,0.4,3a.5,0.r,47.b,0.6,o.3,0.5,o.9,0.1,o.1,0.1,o.2,0.4,o.9,0.8,1k.h,0.o,2x.4,1c.1,2x.1,0.k,3a.3,0.1,3a.1c,0.6,3a.1,0.4,3a.2,0.6,47.e,o.e,0.4,o.2,0.3,o.6,0.1,o.2,0.3,o.1,0.1,o.4,0.7,1k.c,0.r,2x.1,3r.3,1c.3,3a.6,0.2,3a.2,0.2,3a.d,0.1,3a.1r,0.3,47.1,0.1,47.c,o.u,0.7,o.3,0.1,o.2,0.5,1k.a,0.7,1r.1,0.3,1r.1,0.f,2x.1,3r.5,1c.4,3a.2,0.1,3a.2,0.1,3a.1,0.1,3a.23,0.3,3a.1,0.4,47.e,o.t,0.1,o.3,0.1,o.2,0.1,o.5,0.7,1k.6,0.b,1r.4,0.e,2x.2,3r.4,0.1,1c.4,3a.2,0.2,3a.26,0.9,47.e,o.r,0.c,o.2,0.9,1k.4,0.r,2x.4,3r.3,0.2,1c.5,3a.2b,0.8,47.e,o.q,0.9,o.4,0.c,1k.3,0.r,2x.4,3r.3,0.2,1c.4,3a.1z,0.4,3a.5,0.e,47.5,0.8,o.1,47.1,o.m,0.a,o.4,0.2,o.2,0.12,2x.2,0.1,3r.4,0.3,19.2,3a.1s,0.5,3a.2,0.3,3a.2,0.l,47.1,0.1,47.1,0.b,o.n,0.8,o.9,0.v,46.2,0.6,11.1,0.1,3r.2,0.3,26.3,3a.1q,0.a,3a.4,0.j,47.1,0.g,47.1,o.o,0.5,o.a,0.u,46.2,0.7,11.1,3r.1,0.4,2a.3,b.2,3a.1n,0.a,3a.4,0.10,o.1,0.1,o.q,0.2,o.d,0.q,1w.2,0.1,46.2,0.5,1h.3,36.5,b.5,3a.g,21.7,3a.1,21.1,3a.z,0.9,3a.2,0.14,o.q,0.1,o.d,0.p,1w.2,0.1,46.4,0.1,2q.2,1h.4,36.5,b.4,44.2,3a.e,21.b,3a.n,s.3,3a.8,0.1,3a.1,0.7,3a.1,0.15,o.1,0.1,o.w,0.5,o.1,0.w,1e.1,c.1,1h.4,z.3,36.3,44.8,3a.5,21.l,3a.3,2j.3,3a.1,2j.6,3a.3,2j.1,3a.2,s.5,3a.7,0.1,3a.1,0.1g,47.h,o.c,0.1,o.2,0.3,o.4,0.q,1e.7,1h.3,7.2,3h.2,1q.1,44.3,2i.1,44.6,3a.4,21.m,s.1,2j.f,s.9,3a.1,s.1,3a.3,0.1h,47.m,o.8,47.1,o.3,0.y,1e.4,3s.3,1y.2,3i.1,1q.3,39.4,2i.1,0.1,44.2,0.1,3a.6,21.1,0.2,21.g,s.4,2j.f,s.9,3a.3,0.2,3a.1,0.1f,47.n,o.4,47.5,0.1,o.1,0.y,1e.5,1y.3,0.1,x.1,g.2,3f.1,39.4,0.5,3a.5,0.2,21.3,49.3,21.a,s.8,2j.a,s.b,3a.3,0.1j,47.n,o.2,47.5,0.y,3n.4,1e.3,0.4,1y.2,0.2,2k.1,23.1,3f.1,j.2,0.8,1g.1,3a.2,0.3,21.2,49.6,21.4,24.3,21.1,s.8,2j.8,s.c,0.5,1z.2,0.1f,47.s,0.10,37.1,3n.5,0.7,1y.1,0.2,2b.1,1j.3,41.6,0.2,41.1,5.1,8.2,0.3,42.4,49.6,24.3,s.r,2w.2,0.6,1z.1,0.1g,47.s,0.10,37.1,3n.4,0.9,1y.1,0.1,1j.2,0.2,41.a,5.1,1u.1,0.3,42.5,49.3,3v.3,s.p,0.4,2w.1,0.7,1z.1,0.1h,47.q,0.11,37.1,3n.3,0.8,1y.1,0.4,1j.1,0.2,41.a,1u.3,0.2,42.1,1u.2,42.3,1.1,49.1,3v.1,1.1,3v.2,s.o,0.1,s.1,0.2,3m.2,0.5,1z.1,0.1j,47.p,0.15,2.6,40.1,0.e,3t.3,1v.3,1u.8,42.1,1.5,2z.3,s.o,0.3,3m.2,0.3,1z.3,0.1k,47.n,0.13,2l.3,2.5,40.2,0.e,3t.2,1v.3,1u.9,1.5,2z.2,1s.3,s.n,0.7,1z.2,0.1n,2h.2,47.i,0.14,2l.4,2.6,40.1,29.3,0.2,29.2,0.6,30.1,20.2,1v.4,1u.8,1.4,2z.4,1s.2,s.o,0.4,1z.1,0.1s,2h.5,47.8,0.2,47.3,0.14,2l.2,2.8,29.9,15.5,1x.1,20.1,3d.3,1v.3,1u.7,1.3,2z.4,1s.4,s.m,0.1z,2h.6,47.3,0.7,47.1,0.13,2l.1,2.a,29.9,15.5,3d.8,0.1,1u.7,2z.5,1s.5,2p.2,s.5,1s.2,s.e,0.1x,2h.1,0.1,2h.6,47.1,0.8,47.2,9.1,0.z,2l.2,4c.1,2g.1,2.9,29.9,15.5,0.1,3d.8,0.2,1u.1,0.1,1u.3,2z.4,1s.8,2p.2,1s.4,2n.2,s.c,0.21,2h.6,0.1a,2l.1,2g.3,2f.1,2.9,29.8,15.5,0.2,3d.7,38.1,0.1,45.1,0.6,2z.2,1s.a,a.2,1s.2,2n.1,s.c,0.1,3u.1,0.21,2h.5,0.8,y.1,0.10,2l.1,4c.1,2g.4,2f.2,2.7,2u.1,29.1,q.1,29.5,15.6,0.2,3d.7,45.2,2y.2,0.5,1s.b,a.2,1s.1,2n.3,s.3,4b.1,s.6,0.25,2h.4,0.4,2h.2,0.4,y.1,0.y,2g.6,2f.3,2.5,2u.3,q.3,29.3,3p.7,0.1,3d.9,2y.2,0.6,1s.9,0.3,2n.5,s.1,4b.3,0.1,s.1,0.1f,47.1,0.s,2h.4,0.4,2h.1,0.9,13.1,0.u,2g.6,2f.5,2.1,2u.6,q.4,3p.8,0.2,3d.7,2y.2,0.8,1s.7,0.5,2n.3,3x.1,25.2,4b.1,0.1,s.2,0.29,2h.6,1l.1,d.1,0.14,2g.6,2f.5,2u.6,q.5,3p.8,0.2,3d.4,4d.2,2y.2,0.a,1s.5,0.6,2n.2,3x.4,25.1,0.8,35.1,0.26,2h.1,0.1,2h.1,1l.1,d.1,0.1,1p.1,0.12,3e.2,2g.4,2f.5,2u.6,q.5,3p.7,18.2,0.2,4d.5,0.c,1s.4,0.9,2n.1,3x.3,25.2,0.7,35.1,0.29,1l.1,16.1,1p.2,2t.1,0.11,3e.2,2f.6,k.1,2u.8,q.5,3p.7,1a.3,0.1,4d.3,0.e,1s.4,0.9,2n.1,3x.2,m.3,4b.1,0.6,35.1,0.2c,2t.2,0.11,1n.1,1m.2,2f.3,k.4,2u.1,2v.6,q.4,3p.8,1a.3,12.1,0.i,1s.2,0.b,3x.1,0.1,m.3,4b.1,0.8,35.1,0.2a,v.2,0.4,t.2,4a.3,0.1,4a.1,0.r,1m.3,2f.2,k.1,1i.2,e.2,2v.5,n.1,q.4,p.1,3p.5,3c.1,1a.5,0.1,3k.2,3j.1,0.e,1s.2,0.e,4b.2,0.8,35.2,0.2c,31.3,t.3,4a.6,0.r,3g.1,1m.2,w.3,1i.1,3z.1,e.1,2v.5,n.1,q.2,p.3,3c.6,1a.6,3k.2,3j.1,0.g,3o.1,0.a,3x.1,0.d,35.1,0.2f,t.4,4a.5,1o.2,0.p,3g.1,28.1,w.3,1i.2,3z.1,e.1,2v.4,n.2,p.6,3c.5,1a.7,3j.1,0.h,3o.1,0.a,3x.1,0.d,35.1,0.2f,t.5,4a.4,i.1,1o.1,3q.2,1e.1,0.o,28.1,w.1,0.1,1i.1,0.4,2v.2,n.3,p.6,10.1,3c.4,22.1,1a.5,3j.2,0.q,1t.1,0.2,2e.1,0.7,2e.2,0.2j,t.6,4a.1,i.3,1o.1,3q.2,1e.1,i.1,0.x,n.4,u.1,10.7,43.2,22.4,3j.3,0.s,1t.1,0.1,2e.1,0.6,2e.1,1t.1,0.2j,t.5,i.2,4a.1,i.3,1o.1,i.4,0.x,17.1,1f.1,u.3,10.7,43.2,22.4,3j.2,0.u,1t.2,2e.1,0.3,2e.3,1t.2,0.3,1t.1,0.2d,14.3,t.3,i.c,0.w,1f.3,u.2,10.7,43.2,22.4,3j.1,0.v,1t.3,0.3,1t.4,0.1,1t.1,0.2g,14.3,34.1,t.2,i.e,0.u,1f.3,u.1,10.7,3b.1,3w.3,22.3,0.x,1t.2,0.3,1t.4,0.1,1t.2,0.5,1t.2,0.1,1t.1,0.26,14.1,34.5,i.i,0.r,u.3,10.7,l.1,3w.4,22.1,0.z,1t.2,0.7,1t.2,0.7,1t.3,32.2,0.23,34.4,i.l,0.r,10.9,3w.6,0.10,1t.1,0.i,1t.1,32.3,0.1,32.2,0.20,34.3,i.m,0.q,3.2,10.2,3.1,10.5,3w.5,0.11,1t.4,0.e,1t.1,32.4,0.22,34.3,i.l,0.r,3.5,10.4,4e.2,3w.4,0.1b,3y.1,0.c,32.1,0.22,34.4,f.3,i.f,0.t,3.5,10.3,4e.2,2d.1,3w.3,0.3r,34.5,f.3,i.e,0.s,3.6,4e.5,2d.1,2m.4,0.4,2c.1,0.18,6.4,0.3,6.1,0.26,34.4,f.5,i.b,0.t,3.5,4e.5,2m.2,2d.1,2m.3,0.3,2c.2,0.16,6.1,0.1,6.3,0.4,6.2,0.26,34.3,f.6,i.a,0.s,3.6,4e.4,4f.2,2m.1,2d.1,2m.2,0.3,2c.3,0.15,6.8,0.1,6.3,0.i,1b.1,0.1p,r.1,f.6,i.a,0.t,2o.5,h.2,4f.4,2m.2,0.4,2c.3,0.15,6.d,0.28,r.1,f.4,33.2,i.a,0.t,2o.5,h.3,4f.3,2m.1,0.6,2c.2,0.13,6.g,0.27,r.1,f.3,33.3,i.9,0.v,2o.3,h.5,4f.2,2m.2,0.4,2c.3,0.11,6.j,0.9,2r.1,0.1w,r.2,4.3,33.3,i.6,0.x,2o.3,h.4,3l.3,2m.2,0.4,2c.2,0.11,6.l,0.25,r.1,4.6,33.2,i.3,0.z,2o.3,h.3,3l.4,0.19,6.m,0.24,r.1,4.6,33.1,4.1,i.3,0.10,2o.2,3l.7,0.19,6.m,0.23,r.1,4.8,i.4,0.10,3l.6,27.1,3l.2,0.1a,6.l,0.23,r.1,4.7,48.1,i.3,0.12,3l.7,0.1b,6.l,0.23,r.1,4.7,48.2,i.1,0.13,3l.6,0.1c,6.6,0.5,6.a,0.23,r.1,4.7,48.2,0.2m,6.2,0.9,6.9,0.24,r.1,4.7,0.32,6.5,0.24,r.2,4.7,0.32,6.2,0.1,6.1,0.f,2s.2,0.1o,r.1,4.5,0.3o,2s.1,0.1p,r.1,4.4,0.39,6.1,0.d,2s.2,0.1q,r.1,4.4,0.39,6.1,0.c,2s.2,0.1r,r.1,4.3,0.3m,2s.2,0.1s,r.1,4.3,0.5f,r.2,4.3,0.23,1d.1,0.3b,r.1,4.3,0.5h,r.2,0.5j,r.2,4.1,0.3t"}};
+// Power-ups that appear on the map: duration in seconds (0 = instant effect).
+const POWERUPS = {
+  speed:  { dur: 5,  color: '#ffcf33', label: 'SPEED' },
+  shield: { dur: 12, color: '#2dd4bf', label: 'SHIELD' },
+  ghost:  { dur: 5,  color: '#e2e8f0', label: 'GHOST' },
+  magnet: { dur: 0,  color: '#ef4444', label: 'MAGNET' }
+};
+const PU_TYPES = Object.keys(POWERUPS);
+// Skins: free, unlocked by playing. "need" names an achievement in ACHIEVEMENTS.
+const SKINS = {
+  pattern: [
+    { id: 'none', name: 'PLAIN' },
+    { id: 'stripes', name: 'STRIPES', need: 'games3', desc: 'Play 3 games' },
+    { id: 'checks', name: 'CHECKS', need: 'win1', desc: 'Win any game' },
+    { id: 'dots', name: 'DOTS', need: 'kills25', desc: 'Eliminate 25 rivals' },
+    { id: 'bricks', name: 'BRICKS', need: 'arena25', desc: 'Reach 25% in Arena' }
+  ],
+  hat: [
+    { id: 'none', name: 'NONE' },
+    { id: 'cap', name: 'CAP', need: 'games5', desc: 'Play 5 games' },
+    { id: 'shades', name: 'SHADES', need: 'power10', desc: 'Grab 10 power-ups' },
+    { id: 'crown', name: 'CROWN', need: 'royale', desc: 'Win Royale' },
+    { id: 'horns', name: 'HORNS', need: 'teams', desc: 'Win Teams' },
+    { id: 'flag', name: 'FLAG', need: 'world10', desc: 'Hold 10 countries' }
+  ],
+  trail: [
+    { id: 'classic', name: 'CLASSIC' },
+    { id: 'dashed', name: 'DASHED', need: 'games2', desc: 'Play 2 games' },
+    { id: 'pixel', name: 'PIXEL', need: 'blitz', desc: 'Win Blitz' },
+    { id: 'glow', name: 'GLOW', need: 'reveal', desc: 'Reveal a picture' },
+    { id: 'rainbow', name: 'RAINBOW', need: 'wins10', desc: 'Win 10 games' }
+  ]
+};
+const ACHIEVEMENTS = {
+  games2: s => s.games >= 2, games3: s => s.games >= 3, games5: s => s.games >= 5,
+  win1: s => s.wins >= 1, wins10: s => s.wins >= 10, kills25: s => s.kills >= 25,
+  arena25: s => s.arenaBest >= 25, power10: s => s.power >= 10, world10: s => s.worldBest >= 10,
+  royale: s => (s.w.royale || 0) > 0, teams: s => (s.w.teams || 0) > 0,
+  blitz: s => (s.w.blitz || 0) > 0, reveal: s => (s.w.reveal || 0) > 0
+};
 const HOW = {
   blitz: 'Three minutes on the clock. Hold the biggest area when time runs out, or conquer the whole map first.',
   arena: 'Drag anywhere to steer. Leave your zone to draw a trail, get back home to claim everything inside. Cross an enemy trail to eliminate them. Rivals keep respawning, but never on your land: claim 100% of the map to win.',
   royale: 'Fast and crowded: up to 20 rivals, no respawns. The safe zone starts closing right away and wipes out everything outside. Be the last one standing.',
+  teams: 'Two to four teams. Your allies share your color and your land: cross a rival trail to cut it, never a friend. First team to ' + TEAM_WIN + '% wins, or the biggest team when the 4 minutes are up.',
+  world: 'A real map of Europe or of the world. Sea can be crossed but never claimed. A country is yours when you hold half of its land: conquer enough of them to win.',
   reveal: 'Your territory uncovers the hidden picture. Reveal ' + REVEAL_TARGET + '% of it to win, while the bots try to cover it and cut your trail.'
 };
 const BASE_SPEED = 9; // cells per second
@@ -267,6 +362,17 @@ const queue = new Int32Array(MAXC);
 const mm = document.createElement('canvas'); const mctx = mm.getContext('2d');
 let mimg = null, mmDirty = true;
 let picPix = null; // per-cell picture colors (reveal mode)
+// per-owner palette (owner value v = player id + 1), so any player can wear any color
+const slotPal = new Int16Array(32);
+const palOf = v => PALETTE[slotPal[v]];
+// World Conflict data for the current map
+const sea = new Uint8Array(MAXC), countryOf = new Int16Array(MAXC);
+let wmap = null, wNames = [], wTotal = null, wMine = null, wConq = 0, wGoal = 0, wCenters = [];
+const isSea = c => mode === 'world' && sea[c] === 1;
+// Teams: team index per player id (-1 = none)
+const teamOf = new Int8Array(32);
+const mates = (a, b) => mode === 'teams' && a !== b && teamOf[a] === teamOf[b];   // player ids
+const mateOwner = (o, v) => o > 0 && mates(o - 1, v - 1);                          // owner values
 
 function setOwner(c, v) {
   const o = owner[c]; if (o === v) return;
@@ -274,9 +380,20 @@ function setOwner(c, v) {
   owner[c] = v;
   const i = c * 4, d = mimg.data;
   if (v === 1 && mode === 'reveal' && picPix) { d[i] = picPix[i]; d[i + 1] = picPix[i + 1]; d[i + 2] = picPix[i + 2]; d[i + 3] = 255; }
-  else if (v) { const k = RGB[(v - 1) % RGB.length]; d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255; }
+  else if (v) { const k = RGB[slotPal[v]]; d[i] = k[0]; d[i + 1] = k[1]; d[i + 2] = k[2]; d[i + 3] = 255; }
   else d[i + 3] = 0;
   mmDirty = true;
+  // World Conflict: keep track of the countries the player holds
+  if (wMine && (o === 1 || v === 1)) {
+    const k = countryOf[c]; if (!k) return;
+    const was = wMine[k] * 2 >= wTotal[k];
+    wMine[k] += v === 1 ? 1 : -1;
+    const now = wMine[k] * 2 >= wTotal[k];
+    if (now !== was) {
+      wConq += now ? 1 : -1;
+      if (state === 'play') pushFeed((now ? 'Conquered ' : 'Lost ') + wNames[k - 1] + '!');
+    }
+  }
 }
 
 // ================= Picture (reveal mode) =================
@@ -327,14 +444,28 @@ let players = [], human = null, particles = [], feed = [];
 let gameTime = 0, realTime = 0, state = 'menu', mode = 'arena', diffKey = 'normal', DIFF = DIFFS.normal;
 let selfSafe = true, winT = 0, viewing = false;
 let goalPct = 100, timeLimit = 0, menuMode = 'arena';
-let showJoy = true, mmLeft = true;
+let showJoy = true, mmLeft = true, myColor = 0, teamCount = 2, wmapKey = 'europe', powerOn = true;
+let pickups = [], puTimer = 0, matchPower = 0;
+// player stats for unlocks, and the chosen skin
+let stats = null, skin = { pattern: 'none', hat: 'none', trail: 'classic' };
+function loadStats() {
+  try { const s = JSON.parse(store.get('klaim_stats', 'null')); if (s && typeof s === 'object') return Object.assign({ games: 0, wins: 0, kills: 0, power: 0, arenaBest: 0, worldBest: 0, w: {} }, s); } catch (e) {}
+  // first run: count the wins and the Arena best already saved by older versions
+  const n = k => parseInt(store.get(k, '0')) || 0;
+  const w = { arena: n('inkland_arena_wins'), blitz: n('inkland_blitz_wins'), royale: n('inkland_royale_wins'), reveal: parseFloat(store.get('inkland_reveal_best', '0')) > 0 ? 1 : 0 };
+  return { games: 0, wins: w.arena + w.blitz + w.royale + w.reveal, kills: 0, power: 0, arenaBest: parseFloat(store.get('inkland_best', '0')) || 0, worldBest: 0, w };
+}
+function saveStats() { store.set('klaim_stats', JSON.stringify(stats)); }
+const isUnlocked = item => !item.need || ACHIEVEMENTS[item.need](stats);
+function allSkins() { const out = []; for (const cat in SKINS) for (const it of SKINS[cat]) out.push(it); return out; }
 let sizeKey = 'medium', speedKey = 'normal', inverted = false, SPD = 1;
 let zoneR = 0, zoneR0 = 0, zoneTick = 0;
 let camX = GX / 2, camY = GY / 2, overAt = 0, deathInfo = null, leaderboard = [], lbTimer = 0;
 
-function makePlayer(id, name, isBot) {
-  const pal = PALETTE[id % PALETTE.length];
-  return { id, name, isBot, color: pal[0], dark: pal[1], trailColor: TRAIL[id % TRAIL.length],
+function makePlayer(id, name, isBot, palIdx) {
+  const pi = palIdx === undefined ? id % PALETTE.length : palIdx, pal = PALETTE[pi];
+  slotPal[id + 1] = pi;
+  return { id, name, isBot, color: pal[0], dark: pal[1], trailColor: TRAIL[pi], fxSpeed: 0, fxShield: 0, fxGhost: 0,
     x: 0, y: 0, ang: 0, want: 0, speed: BASE_SPEED * SPD, turn: (isBot ? 7 : 9.5) * SPD, alive: false,
     cell: -1, lastHome: -1, trailCells: [], trailPts: [], kills: 0, maxPct: 0, cx: 0, cy: 0,
     born: 0, died: 0, respawnAt: 0, ai: null };
@@ -356,7 +487,7 @@ function spawn(p, force) {
       const x = m + (Math.random() * (GX - 2 * m) | 0), y = m + (Math.random() * (GY - 2 * m) | 0);
       let ok = true;
       for (let dy = -cl; dy <= cl && ok; dy++) for (let dx = -cl; dx <= cl; dx++) {
-        const c = (y + dy) * GX + x + dx; if (owner[c] || trail[c]) { ok = false; break; }
+        const c = (y + dy) * GX + x + dx; if (owner[c] || trail[c] || isSea(c)) { ok = false; break; }
       }
       if (ok) { sx = x; sy = y; }
     }
@@ -370,7 +501,7 @@ function spawn(p, force) {
       let ok = true;
       for (let dy = -6; dy <= 6 && ok; dy++) for (let dx = -6; dx <= 6; dx++) {
         const c = (y + dy) * GX + x + dx;
-        if (trail[c] || (human && p !== human && owner[c] === 1)) { ok = false; break; }
+        if (trail[c] || isSea(c) || (human && p !== human && (owner[c] === 1 || (owner[c] && mates(owner[c] - 1, 0) && !mates(p.id, 0))))) { ok = false; break; }
       }
       for (const q of players) if (ok && q && q.alive && q !== p && Math.hypot(q.x - x, q.y - y) < 12) ok = false;
       if (ok) { sx = x; sy = y; }
@@ -379,11 +510,12 @@ function spawn(p, force) {
   if (sx < 0) { if (!force) return false; sx = GX >> 1; sy = GY >> 1; }
   const v = p.id + 1, R = 4;
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++)
-    if (dx * dx + dy * dy <= R * R + 1) setOwner((sy + dy) * GX + sx + dx, v);
+    if (dx * dx + dy * dy <= R * R + 1) { const c = (sy + dy) * GX + sx + dx; if (!isSea(c)) setOwner(c, v); }
   p.x = sx + 0.5; p.y = sy + 0.5; p.cx = p.x; p.cy = p.y;
   p.cell = sy * GX + sx; p.lastHome = p.cell;
   p.ang = p.want = Math.random() * Math.PI * 2;
   p.alive = true; p.trailCells = []; p.trailPts = []; p.kills = 0; p.maxPct = 0; p.born = gameTime;
+  p.fxSpeed = p.fxShield = p.fxGhost = 0;
   if (p.isBot) p.ai = newAI(p);
   return true;
 }
@@ -397,21 +529,57 @@ function setupGrid() {
     const t = document.createElement('canvas'); t.width = GX; t.height = GY;
     const tc = t.getContext('2d'); tc.drawImage(picCanvas, 0, 0, GX, GY);
     picPix = tc.getImageData(0, 0, GX, GY).data;
+  } else if (mode === 'world') {
+    picPix = null; wmap = MAPS[wmapKey]; GX = wmap.w; GY = wmap.h;
   } else { GX = GY = SIZES[sizeKey].side; picPix = null; }
   TOTAL = GX * GY;
   mm.width = GX; mm.height = GY; mimg = mctx.createImageData(GX, GY);
+  sea.fill(0); countryOf.fill(0); wMine = null; wConq = 0;
+  if (mode === 'world') loadWorldMap();
+}
+// Decodes the run-length country grid and prepares the per-country counters.
+function loadWorldMap() {
+  let i = 0;
+  for (const tok of wmap.rle.split(',')) {
+    const [a, b] = tok.split('.'), v = parseInt(a, 36), n = parseInt(b, 36);
+    for (let j = 0; j < n; j++, i++) { countryOf[i] = v; sea[i] = v ? 0 : 1; }
+  }
+  wNames = wmap.names;
+  wTotal = new Int32Array(wNames.length + 1); wMine = new Int32Array(wNames.length + 1);
+  const sx = new Float64Array(wNames.length + 1), sy = new Float64Array(wNames.length + 1);
+  for (let c = 0; c < TOTAL; c++) { const k = countryOf[c]; if (k) { wTotal[k]++; sx[k] += c % GX; sy[k] += (c / GX) | 0; } }
+  wCenters = wNames.map((n, j) => ({ name: n, x: sx[j + 1] / wTotal[j + 1] + 0.5, y: sy[j + 1] / wTotal[j + 1] + 0.5, size: wTotal[j + 1] }));
+  wGoal = Math.max(1, Math.ceil(wNames.length * WORLD_GOAL[wmapKey]));
+  // sea on the minimap
+  const d = mimg.data, sc = hexRgb(SEA);
+  for (let c = 0; c < TOTAL; c++) if (sea[c]) { const q = c * 4; d[q] = sc[0]; d[q + 1] = sc[1]; d[q + 2] = sc[2]; d[q + 3] = 255; }
 }
 
 function newWorld(withHuman, name) {
   setupGrid();
   owner.fill(0); trail.fill(0); counts.fill(0); mmDirty = true;
   players = []; particles = []; feed = []; gameTime = 0; overAt = 0; deathInfo = null; winT = 0; viewing = false;
-  if (withHuman) { human = makePlayer(0, name, false); players[0] = human; }
+  pickups = []; puTimer = 1; teamOf.fill(-1);
+  if (withHuman) { human = makePlayer(0, name, false, myColor); players[0] = human; }
   else { human = null; players[0] = null; }
-  const nb = !withHuman ? DIFF.bots : mode === 'reveal' ? DIFF.revealBots : mode === 'royale' ? DIFF.royaleBots : DIFF.bots;
   if (human) spawn(human, true);
-  for (let i = 1; i <= nb; i++) {
-    const b = makePlayer(i, '', true); b.speed = BASE_SPEED * DIFF.speed * SPD; players[i] = b; b.name = pickName(); spawn(b, true);
+  if (mode === 'teams' && human) {
+    // team 0 = the player's team in the player's color, rivals in other strong colors
+    const cols = [myColor, ...TEAM_COLORS.filter(c => c !== myColor)], size = TEAM_SIZE[diffKey] || 4;
+    teamOf[0] = 0; let id = 1;
+    for (let t = 0; t < teamCount; t++) {
+      for (let k = t === 0 ? 1 : 0; k < size; k++, id++) {
+        const b = makePlayer(id, '', true, cols[t]); teamOf[id] = t;
+        b.speed = BASE_SPEED * DIFF.speed * SPD; players[id] = b; b.name = pickName(); spawn(b, true);
+      }
+    }
+  } else {
+    const nb = !withHuman ? DIFF.bots : mode === 'reveal' ? DIFF.revealBots : mode === 'royale' ? DIFF.royaleBots : DIFF.bots;
+    // every bot gets its own color, never the player's
+    const free = PALETTE.map((_, i) => i).filter(i => !human || i !== myColor);
+    for (let i = 1; i <= nb; i++) {
+      const b = makePlayer(i, '', true, free[(i - 1) % free.length]); b.speed = BASE_SPEED * DIFF.speed * SPD; players[i] = b; b.name = pickName(); spawn(b, true);
+    }
   }
   zoneR0 = zoneR = Math.hypot(GX, GY) / 2 + 2; zoneTick = 0;
   const f = human || players[1]; camX = f.x; camY = f.y;
@@ -420,26 +588,42 @@ function newWorld(withHuman, name) {
 
 // ================= Rules =================
 function enterCell(p, c) {
-  const v = p.id + 1, t = trail[c];
-  if (t) {
+  const v = p.id + 1, t = trail[c], ghost = p.fxGhost > gameTime;
+  if (t && !ghost) {
     if (t === v) {
       if (!selfSafe) { kill(p, null, 'self'); return; }
       p.trailPts.push([p.x, p.y]); return; // safe mode: pass over own trail
     }
-    const q = players[t - 1]; if (q && q.alive) kill(q, p, 'cut');
+    const q = players[t - 1];
+    if (q && q.alive && !mates(p.id, q.id)) cutTrail(q, p);
   }
-  if (owner[c] === v) {
+  // allies' land counts as home in Teams
+  if (owner[c] === v || mateOwner(owner[c], v)) {
     if (p.trailCells.length) capture(p);
-    p.lastHome = c;
+    if (owner[c] === v) p.lastHome = c;
   } else {
     if (!p.trailCells.length) p.trailPts.push([p.x, p.y]);
-    trail[c] = v; p.trailCells.push(c); p.trailPts.push([p.x, p.y]);
+    if (!trail[c]) { trail[c] = v; p.trailCells.push(c); }
+    p.trailPts.push([p.x, p.y]);
   }
+}
+// q's trail was crossed by p: ghosts are untouchable, a shield absorbs one cut.
+function cutTrail(q, p) {
+  if (q.fxGhost > gameTime) return;
+  if (q.fxShield > gameTime) {
+    q.fxShield = 0;
+    for (const c of q.trailCells) if (trail[c] === q.id + 1) trail[c] = 0;
+    q.trailCells = []; q.trailPts = [];
+    burst(q.x, q.y, POWERUPS.shield.color);
+    if (q === human) pushFeed('Your shield saved you!');
+    return;
+  }
+  kill(q, p, 'cut');
 }
 
 function capture(p) {
   const v = p.id + 1;
-  for (const c of p.trailCells) { if (trail[c] === v) trail[c] = 0; setOwner(c, v); }
+  for (const c of p.trailCells) { if (trail[c] === v) trail[c] = 0; if (!isSea(c) && !mateOwner(owner[c], v)) setOwner(c, v); }
   p.trailCells = []; p.trailPts = [];
   let x0 = GX, y0 = GY, x1 = -1, y1 = -1;
   for (let y = 0; y < GY; y++) { const r = y * GX; for (let x = 0; x < GX; x++) if (owner[r + x] === v) {
@@ -447,7 +631,8 @@ function capture(p) {
   if (x1 < 0) return;
   x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(GX - 1, x1 + 1); y1 = Math.min(GY - 1, y1 + 1);
   stamp++; let qh = 0, qt = 0;
-  const push = (x, y) => { const c = y * GX + x; if (seen[c] !== stamp && owner[c] !== v) { seen[c] = stamp; queue[qt++] = c; } };
+  // allies' land works as a wall too, so a team can close loops together
+  const push = (x, y) => { const c = y * GX + x; if (seen[c] !== stamp && owner[c] !== v && !mateOwner(owner[c], v)) { seen[c] = stamp; queue[qt++] = c; } };
   for (let x = x0; x <= x1; x++) { push(x, y0); push(x, y1); }
   for (let y = y0; y <= y1; y++) { push(x0, y); push(x1, y); }
   while (qh < qt) {
@@ -456,7 +641,7 @@ function capture(p) {
     if (y > y0) push(x, y - 1); if (y < y1) push(x, y + 1);
   }
   for (let y = y0; y <= y1; y++) { const r = y * GX; for (let x = x0; x <= x1; x++) {
-    const c = r + x; if (owner[c] !== v && seen[c] !== stamp) setOwner(c, v); } }
+    const c = r + x; if (owner[c] !== v && seen[c] !== stamp && !isSea(c) && !mateOwner(owner[c], v)) setOwner(c, v); } }
   for (const q of players) if (q && q.alive && q !== p && counts[q.id + 1] === 0) kill(q, p, 'area');
 }
 
@@ -486,7 +671,7 @@ const angNorm = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI
 function stepPlayer(p, dt) {
   const d = angNorm(p.want - p.ang), m = p.turn * dt;
   p.ang = angNorm(p.ang + (d > m ? m : d < -m ? -m : d));
-  const dist = p.speed * dt, steps = Math.max(1, Math.ceil(dist / 0.3));
+  const dist = p.speed * dt * (p.fxSpeed > gameTime ? 1.45 : 1), steps = Math.max(1, Math.ceil(dist / 0.3));
   const ca = Math.cos(p.ang) * dist / steps, sa = Math.sin(p.ang) * dist / steps;
   for (let i = 0; i < steps; i++) {
     p.x = Math.min(GX - 0.01, Math.max(0.01, p.x + ca));
@@ -494,6 +679,54 @@ function stepPlayer(p, dt) {
     const c = (p.y | 0) * GX + (p.x | 0);
     if (c !== p.cell) { p.cell = c; enterCell(p, c); if (!p.alive) return; }
   }
+  if (pickups.length) grabPickups(p);
+}
+
+// ================= Power-ups =================
+function spawnPickup() {
+  for (let t = 0; t < 60; t++) {
+    const x = 3 + (Math.random() * (GX - 6) | 0), y = 3 + (Math.random() * (GY - 6) | 0), c = y * GX + x;
+    if (trail[c] || isSea(c)) continue;
+    if (pickups.some(q => Math.abs(q.x - x) + Math.abs(q.y - y) < 8)) continue;
+    pickups.push({ x: x + 0.5, y: y + 0.5, type: PU_TYPES[Math.random() * PU_TYPES.length | 0], born: gameTime });
+    return;
+  }
+}
+function updatePickups(dt) {
+  if (!powerOn) { pickups = []; return; }
+  const max = Math.max(3, Math.min(8, Math.round(TOTAL / 2500)));
+  puTimer -= dt;
+  if (puTimer <= 0) { puTimer = 3; if (pickups.length < max) spawnPickup(); }
+  pickups = pickups.filter(q => gameTime - q.born < 30);   // unused ones fade away
+}
+function grabPickups(p) {
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const q = pickups[i];
+    if (Math.abs(q.x - p.x) > 0.9 || Math.abs(q.y - p.y) > 0.9) continue;
+    pickups.splice(i, 1);
+    applyPower(p, q.type);
+  }
+}
+function applyPower(p, type) {
+  const pu = POWERUPS[type];
+  if (p === human) matchPower++;
+  if (type === 'speed') p.fxSpeed = gameTime + pu.dur;
+  else if (type === 'shield') p.fxShield = gameTime + pu.dur;
+  else if (type === 'ghost') p.fxGhost = gameTime + pu.dur;
+  else if (type === 'magnet') {
+    // grab every claimable cell around the block
+    const v = p.id + 1, R = 6, cx = p.x | 0, cy = p.y | 0;
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      if (dx * dx + dy * dy > R * R) continue;
+      const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= GX || y >= GY) continue;
+      const c = y * GX + x;
+      if (trail[c] || isSea(c) || mateOwner(owner[c], v)) continue;
+      setOwner(c, v);
+    }
+    for (const q of players) if (q && q.alive && q !== p && counts[q.id + 1] === 0) kill(q, p, 'area');
+  }
+  burst(p.x, p.y, pu.color);
+  if (p === human) pushFeed(pu.label + '!');
 }
 
 // ================= Bot AI =================
@@ -549,7 +782,7 @@ function threat(b) {
   const tc = b.trailCells; if (tc.length < 2) return false;
   const f2 = b.ai.fear * b.ai.fear;
   for (const q of players) {
-    if (!q || !q.alive || q === b) continue;
+    if (!q || !q.alive || q === b || mates(b.id, q.id)) continue;
     let dx = q.x - b.x, dy = q.y - b.y; if (dx * dx + dy * dy < f2) return true;
     for (let i = tc.length - 1; i >= 0; i -= 3) {
       const c = tc[i]; dx = (c % GX) + 0.5 - q.x; dy = ((c / GX) | 0) + 0.5 - q.y;
@@ -561,7 +794,7 @@ function threat(b) {
 function prey(b) {
   let best = -1, bd = b.ai.hunt * b.ai.hunt;
   for (const q of players) {
-    if (!q || !q.alive || q === b || q.trailCells.length < 3) continue;
+    if (!q || !q.alive || q === b || q.trailCells.length < 3 || mates(b.id, q.id) || q.fxGhost > gameTime) continue;
     const tc = q.trailCells;
     for (let i = 0; i < tc.length; i += 2) {
       const c = tc[i], dx = (c % GX) + 0.5 - b.x, dy = ((c / GX) | 0) + 0.5 - b.y, d = dx * dx + dy * dy;
@@ -619,6 +852,8 @@ function botThink(b, dt) {
   if (n === 0) {
     if (ai.state !== 'home') { ai.state = 'home'; planExcursion(b, false); }
     if (ai.homeT > 3.5) planExcursion(b, true);
+    // a power-up close by is worth a detour
+    for (const q of pickups) if (Math.hypot(q.x - b.x, q.y - b.y) < 9) { ai.dir = Math.atan2(q.y - b.y, q.x - b.x); break; }
     b.want = ai.dir;
   } else {
     if (ai.state === 'home') ai.state = 'out1';
@@ -658,6 +893,13 @@ function confetti() {
 function updateLeaderboard() {
   leaderboard = players.filter(p => p && p.alive).sort((a, b) => counts[b.id + 1] - counts[a.id + 1]);
 }
+// Teams: area share per team, as rows sorted by size
+function teamStandings() {
+  const area = new Array(teamCount).fill(0);
+  for (const p of players) if (p && teamOf[p.id] >= 0) area[teamOf[p.id]] += counts[p.id + 1];
+  return area.map((a, t) => ({ t, pct: a / TOTAL * 100, color: PALETTE[slotPal[players.find(p => p && teamOf[p.id] === t).id + 1]][0] }))
+    .sort((a, b) => b.pct - a.pct);
+}
 function update(dt) {
   if (state !== 'win') {
     gameTime += dt;
@@ -682,6 +924,16 @@ function update(dt) {
       }
     }
     if (mode === 'royale' && human) updateZone(dt);
+    if (state === 'play' || state === 'menu') updatePickups(dt);
+    if (human && human.alive && state === 'play') {
+      if (mode === 'teams') {
+        const st = teamStandings(), mine = st.find(r => r.t === 0), rank = st.indexOf(mine) + 1;
+        const timeUp = gameTime - human.born >= TEAMS_TIME;
+        if (mine.pct >= TEAM_WIN || (timeUp && rank === 1)) winGame('team');
+        else if (st[0].pct >= TEAM_WIN || timeUp) { human.died = gameTime; deathInfo = { reason: timeUp ? 'teamtime' : 'teamlost', rank }; overAt = realTime; }
+      }
+      if (mode === 'world' && wConq >= wGoal) winGame('world');
+    }
   } else winT += dt;
   for (const q of particles) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.93; q.vy *= 0.93; q.life -= dt; }
   particles = particles.filter(q => q.life > 0);
@@ -789,9 +1041,18 @@ function render(dt) {
     const sw = (x1 - x0 + 1) / GX * picCanvas.width, sh = (y1 - y0 + 1) / GY * picCanvas.height;
     ctx.drawImage(picCanvas, sx, sy, sw, sh, ox + x0 * s, oy + y0 * s, (x1 - x0 + 1) * s, (y1 - y0 + 1) * s);
   } else {
-    ctx.fillStyle = '#f5f8fb'; ctx.fillRect(ox, oy, GX * s, GY * s);
+    ctx.fillStyle = mode === 'world' ? SEA : '#f5f8fb'; ctx.fillRect(ox, oy, GX * s, GY * s);
+    if (mode === 'world') {
+      // land as horizontal runs over the sea
+      const land = new Path2D();
+      for (let y = Math.max(0, y0); y <= y1; y++) {
+        const r = y * GX; let x = x0;
+        while (x <= x1) { if (sea[r + x]) { x++; continue; } let e = x; while (e < x1 && !sea[r + e + 1]) e++; land.rect(ox + x * s, oy + y * s, (e - x + 1) * s + 0.6, s + 0.6); x = e + 1; }
+      }
+      ctx.fillStyle = LAND; ctx.fill(land);
+    }
     if (s > 7) {
-      ctx.strokeStyle = '#e4e9ef'; ctx.lineWidth = 1 / DPR; ctx.beginPath();
+      ctx.strokeStyle = mode === 'world' ? 'rgba(22,35,58,.06)' : '#e4e9ef'; ctx.lineWidth = 1 / DPR; ctx.beginPath();
       for (let x = x0; x <= x1 + 1; x++) { const px = ox + x * s + 0.5 / DPR; ctx.moveTo(px, oy + y0 * s); ctx.lineTo(px, oy + (y1 + 1) * s); }
       for (let y = y0; y <= y1 + 1; y++) { const py = oy + y * s + 0.5 / DPR; ctx.moveTo(ox + x0 * s, py); ctx.lineTo(ox + (x1 + 1) * s, py); }
       ctx.stroke();
@@ -831,8 +1092,47 @@ function render(dt) {
     ctx.stroke();
   }
   ctx.globalAlpha = terrAlpha;
-  shades.forEach((p, v) => { if (p) { ctx.fillStyle = PALETTE[(v - 1) % PALETTE.length][1]; ctx.fill(p); } });
-  mains.forEach((p, v) => { if (p) { ctx.fillStyle = PALETTE[(v - 1) % PALETTE.length][0]; ctx.fill(p); } });
+  shades.forEach((p, v) => { if (p) { ctx.fillStyle = palOf(v)[1]; ctx.fill(p); } });
+  mains.forEach((p, v) => { if (p) { ctx.fillStyle = palOf(v)[0]; ctx.fill(p); } });
+  // the player's territory pattern (skin), anchored to the map so it scrolls with it
+  if (human && mains[1] && skin.pattern !== 'none' && !reveal) {
+    const pat = territoryPattern(ctx, skin.pattern, s, ox, oy);
+    if (pat) { ctx.fillStyle = pat; ctx.fill(mains[1]); }
+  }
+  ctx.globalAlpha = 1;
+
+  // World Conflict: country borders and names
+  if (mode === 'world') {
+    const b = new Path2D();
+    for (let y = Math.max(0, y0); y <= y1; y++) {
+      const r = y * GX;
+      for (let x = x0; x <= x1; x++) {
+        const k = countryOf[r + x]; if (!k) continue;
+        if (x < GX - 1) { const k2 = countryOf[r + x + 1]; if (k2 && k2 !== k) { b.moveTo(ox + (x + 1) * s, oy + y * s); b.lineTo(ox + (x + 1) * s, oy + (y + 1) * s); } }
+        if (y < GY - 1) { const k2 = countryOf[r + x + GX]; if (k2 && k2 !== k) { b.moveTo(ox + x * s, oy + (y + 1) * s); b.lineTo(ox + (x + 1) * s, oy + (y + 1) * s); } }
+      }
+    }
+    ctx.strokeStyle = 'rgba(22,35,58,.45)'; ctx.lineWidth = Math.max(1, s * 0.12); ctx.stroke(b);
+    ctx.font = `${Math.max(14, s * 0.9) | 0}px VT323, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const w of wCenters) {
+      if (w.size < 25) continue;
+      const tx = ox + w.x * s, ty = oy + w.y * s;
+      if (tx < -80 || ty < -20 || tx > W + 80 || ty > H + 20) continue;
+      ctx.fillStyle = 'rgba(22,35,58,.45)'; ctx.fillText(w.name.toUpperCase(), tx, ty);
+    }
+  }
+
+  // power-ups: small pixel icons that bob up and down
+  for (const q of pickups) {
+    const px = ox + q.x * s, py = oy + q.y * s + Math.sin((gameTime - q.born) * 4) * s * 0.12, z = s * 1.1;
+    if (px < -z || py < -z || px > W + z || py > H + z) continue;
+    const col = POWERUPS[q.type].color;
+    ctx.fillStyle = '#16233a'; ctx.fillRect(px - z / 2, py - z / 2 + s * 0.15, z, z);
+    ctx.fillStyle = '#0d1626'; ctx.fillRect(px - z / 2, py - z / 2, z, z);
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, s * 0.1); ctx.strokeRect(px - z / 2, py - z / 2, z, z);
+    drawPowerGlyph(q.type, px, py, z * 0.62, col);
+  }
+  ctx.globalAlpha = terrAlpha;
 
   // royale zone
   if (mode === 'royale' && human) {
@@ -845,11 +1145,11 @@ function render(dt) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.55;
   for (const p of players) {
     if (!p || !p.alive || !p.trailPts.length) continue;
-    ctx.strokeStyle = p.trailColor; ctx.beginPath();
-    const pts = p.trailPts; ctx.moveTo(ox + pts[0][0] * s, oy + pts[0][1] * s);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(ox + pts[i][0] * s, oy + pts[i][1] * s);
-    ctx.lineTo(ox + p.x * s, oy + p.y * s); ctx.stroke();
+    ctx.globalAlpha = p.fxGhost > gameTime ? 0.35 : 1;
+    const pts = p.trailPts.map(q => [ox + q[0] * s, oy + q[1] * s]); pts.push([ox + p.x * s, oy + p.y * s]);
+    drawTrail(ctx, pts, p === human ? skin.trail : 'classic', p, s, realTime);
   }
+  ctx.globalAlpha = terrAlpha;
 
   // heads
   const fs = Math.max(11, s * 0.6) | 0;
@@ -858,17 +1158,17 @@ function render(dt) {
     if (!p || !p.alive) continue;
     const hx = ox + p.x * s, hy = oy + p.y * s, hs = s * 1.05;
     if (hx < -s * 3 || hy < -s * 3 || hx > W + s * 3 || hy > H + s * 3) continue;
-    ctx.fillStyle = p.dark; rr(hx - hs / 2, hy - hs / 2 + s * 0.18, hs, hs, s * 0.08); ctx.fill();
-    ctx.fillStyle = p.color; rr(hx - hs / 2, hy - hs / 2, hs, hs, s * 0.08); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1.5, s * 0.08); ctx.stroke();
-    const ex = Math.cos(p.ang), ey = Math.sin(p.ang);
-    for (const sg of [-1, 1]) {
-      const cx = hx + ex * s * 0.16 - ey * s * 0.2 * sg, cy = hy + ey * s * 0.16 + ex * s * 0.2 * sg;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, s * 0.15, 0, 7); ctx.fill();
-      ctx.fillStyle = '#16233a'; ctx.beginPath(); ctx.arc(cx + ex * s * 0.06, cy + ey * s * 0.06, s * 0.075, 0, 7); ctx.fill();
+    if (p.fxShield > gameTime) {   // shield: a pulsing ring around the block
+      ctx.strokeStyle = POWERUPS.shield.color; ctx.lineWidth = Math.max(2, s * 0.12);
+      ctx.beginPath(); ctx.arc(hx, hy, s * (0.95 + 0.08 * Math.sin(gameTime * 8)), 0, 7); ctx.stroke();
     }
+    ctx.globalAlpha = p.fxGhost > gameTime ? 0.45 : terrAlpha;
+    const hat = p === human ? skin.hat : 'none';
+    drawHead(ctx, hx, hy, s, p.ang, p.color, p.dark, hat);
+    ctx.globalAlpha = terrAlpha;
+    const ly = hy - hs * (hat !== 'none' && hat !== 'shades' ? 1.3 : 0.75);
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)';
-    ctx.strokeText(p.name, hx, hy - hs * 0.75); ctx.fillStyle = '#16233a'; ctx.fillText(p.name, hx, hy - hs * 0.75);
+    ctx.strokeText(p.name, hx, ly); ctx.fillStyle = '#16233a'; ctx.fillText(p.name, hx, ly);
   }
   ctx.globalAlpha = 1;
 
@@ -881,12 +1181,118 @@ function render(dt) {
 
   if (state === 'play' || state === 'pause' || state === 'over') drawHud(reveal);
 }
+// ================= Skin drawing (shared by the game and the skins screen) =================
+// A block with eyes looking toward ang, plus an optional hat. s = cell size in pixels.
+function drawHead(g, hx, hy, s, ang, main, dark, hat) {
+  const hs = s * 1.05, L = hx - hs / 2, T = hy - hs / 2;
+  const box = (x, y, w, h2) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h2, s * 0.08); else g.rect(x, y, w, h2); };
+  g.fillStyle = dark; box(L, T + s * 0.18, hs, hs); g.fill();
+  g.fillStyle = main; box(L, T, hs, hs); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1.5, s * 0.08); g.stroke();
+  const ex = Math.cos(ang), ey = Math.sin(ang), eyes = [];
+  for (const sg of [-1, 1]) {
+    const cx = hx + ex * s * 0.16 - ey * s * 0.2 * sg, cy = hy + ey * s * 0.16 + ex * s * 0.2 * sg;
+    eyes.push([cx, cy]);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, s * 0.15, 0, 7); g.fill();
+    g.fillStyle = '#16233a'; g.beginPath(); g.arc(cx + ex * s * 0.06, cy + ey * s * 0.06, s * 0.075, 0, 7); g.fill();
+  }
+  const u = hs / 10, px = (a, b, w, h2, c) => { g.fillStyle = c; g.fillRect(L + a * u, T + b * u, w * u, h2 * u); };
+  if (hat === 'crown') { px(1, -3, 8, 3, '#ffcf33'); px(1, -5, 2, 2, '#ffcf33'); px(4, -6, 2, 3, '#ffcf33'); px(7, -5, 2, 2, '#ffcf33'); px(4, -2, 2, 1, '#ef4444'); px(1, 0, 8, 1, '#c99a00'); }
+  else if (hat === 'cap') { px(1, -3, 8, 4, '#ef4444'); px(0, 0, 11, 1, '#b91c1c'); px(4, -2, 2, 1, '#ffffff'); }
+  else if (hat === 'horns') { px(0, -3, 3, 3, '#dc2626'); px(-1, -5, 2, 2, '#dc2626'); px(7, -3, 3, 3, '#dc2626'); px(9, -5, 2, 2, '#dc2626'); }
+  else if (hat === 'flag') { px(6, -9, 1, 9, '#16233a'); px(7, -9, 5, 3, '#ffcf33'); px(7, -6, 3, 1, '#ffcf33'); }
+  else if (hat === 'shades') {
+    g.fillStyle = '#0d1626';
+    for (const [cx, cy] of eyes) g.fillRect(cx - s * 0.2, cy - s * 0.13, s * 0.4, s * 0.26);
+    g.strokeStyle = '#0d1626'; g.lineWidth = Math.max(1, s * 0.06);
+    g.beginPath(); g.moveTo(eyes[0][0], eyes[0][1]); g.lineTo(eyes[1][0], eyes[1][1]); g.stroke();
+  }
+}
+// A trail through screen points pts, in one of the trail styles.
+function drawTrail(g, pts, style, p, s, t) {
+  if (pts.length < 2) return;
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = s * 0.55;
+  if (style === 'pixel') {
+    g.fillStyle = p.trailColor; const z = s * 0.62;
+    for (let i = 1; i < pts.length; i++) {   // a square about every cell along each segment
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / (s * 0.9)));
+      for (let k = i === 1 ? 0 : 1; k <= n; k++) g.fillRect(x0 + (x1 - x0) * k / n - z / 2, y0 + (y1 - y0) * k / n - z / 2, z, z);
+    }
+    return;
+  }
+  if (style === 'rainbow') {
+    for (let i = 1; i < pts.length; i++) {
+      g.strokeStyle = `hsla(${(i * 14 + t * 120) % 360},90%,60%,0.8)`;
+      g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke();
+    }
+    return;
+  }
+  g.strokeStyle = p.trailColor;
+  if (style === 'dashed') g.setLineDash([s * 0.6, s * 0.5]);
+  if (style === 'glow') { g.shadowColor = p.color; g.shadowBlur = s * 0.9; }
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.stroke();
+  g.setLineDash([]); g.shadowBlur = 0;
+}
+// Territory pattern as a repeating 2x2-cell tile, drawn at device resolution and anchored at (ox, oy).
+const patCache = {};
+function territoryPattern(g, kind, s, ox, oy) {
+  if (!g.createPattern) return null;
+  const dpr = g === ctx ? DPR : 1, n = Math.max(2, Math.round(2 * s * dpr)), key = kind + n + (g === ctx ? 'm' : 'p');
+  let ent = patCache[key];
+  if (!ent) {
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    const t = c.getContext('2d'), h2 = n / 2; t.fillStyle = 'rgba(0,0,0,.16)'; t.strokeStyle = 'rgba(0,0,0,.16)';
+    if (kind === 'stripes') { t.lineWidth = n * 0.16; t.beginPath(); for (const o of [-n, 0, n]) { t.moveTo(o, n); t.lineTo(o + n, 0); } t.stroke(); }
+    else if (kind === 'checks') { t.fillRect(0, 0, h2, h2); t.fillRect(h2, h2, h2, h2); }
+    else if (kind === 'dots') { for (const [a, b] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { t.beginPath(); t.arc(a * n, b * n, n * 0.09, 0, 7); t.fill(); } }
+    else if (kind === 'bricks') { const w = Math.max(1, n * 0.06); t.fillRect(0, h2 - w, n, w); t.fillRect(0, n - w, n, w); t.fillRect(h2 - w / 2, 0, w, h2); t.fillRect(0, h2, w, h2); }
+    ent = patCache[key] = g.createPattern(c, 'repeat');
+  }
+  if (ent && ent.setTransform && typeof DOMMatrix !== 'undefined') ent.setTransform(new DOMMatrix([1 / dpr, 0, 0, 1 / dpr, ox, oy]));
+  return ent;
+}
+// Small scene for the skins screen: a patch of land, a trail and the block.
+function drawSkinScene(cv2, look) {
+  const g = cv2.getContext('2d'), w = cv2.width, h2 = cv2.height, s = h2 / 5, pal = PALETTE[myColor];
+  const p = { color: pal[0], dark: pal[1], trailColor: TRAIL[myColor] };
+  g.clearRect(0, 0, w, h2); g.fillStyle = '#f5f8fb'; g.fillRect(0, 0, w, h2);
+  const land = new Path2D(); land.rect(0, s * 2.4, w * 0.5, h2); land.rect(0, s * 1.4, w * 0.3, s);
+  g.fillStyle = pal[1]; g.fillRect(0, h2 - s * 0.3, w * 0.5, s * 0.3);
+  g.fillStyle = pal[0]; g.fill(land);
+  if (look.pattern !== 'none') { const pat = territoryPattern(g, look.pattern, s, 0, 0); if (pat) { g.fillStyle = pat; g.fill(land); } }
+  const pts = [[w * 0.5, s * 3.8], [w * 0.74, s * 3.8], [w * 0.74, s * 2.6]];
+  drawTrail(g, pts, look.trail, p, s, realTime);
+  drawHead(g, w * 0.74, s * 2.2, s, -Math.PI / 2, pal[0], pal[1], look.hat);
+}
+// Tiny pixel symbols for the power-ups, drawn in a z x z box centered on (x, y).
+function drawPowerGlyph(type, x, y, z, col) {
+  const u = z / 6, L = x - z / 2, T = y - z / 2, px = (a, b, w, h) => ctx.fillRect(L + a * u, T + b * u, w * u, h * u);
+  ctx.fillStyle = col;
+  if (type === 'speed') { px(3, 0, 2, 1); px(2, 1, 2, 1); px(1, 2, 4, 1); px(2, 3, 2, 1); px(1, 4, 2, 1); px(1, 5, 1, 1); }
+  else if (type === 'shield') { px(0, 0, 6, 1); px(0, 1, 1, 3); px(5, 1, 1, 3); px(1, 4, 1, 1); px(4, 4, 1, 1); px(2, 5, 2, 1); px(2, 2, 2, 2); }
+  else if (type === 'ghost') { px(1, 0, 4, 1); px(0, 1, 6, 4); px(0, 5, 1, 1); px(2, 5, 2, 1); px(5, 5, 1, 1); ctx.fillStyle = '#0d1626'; px(1, 2, 1, 1); px(4, 2, 1, 1); }
+  else { px(0, 0, 2, 4); px(4, 0, 2, 4); px(0, 4, 6, 2); ctx.fillStyle = '#e2e8f0'; px(0, 0, 2, 1); px(4, 0, 2, 1); }
+}
 
 function drawHud(reveal) {
   const pad = 10;
   let boxH = 0;
   // leaderboard (arena only)
-  if (!reveal) {
+  if (!reveal && mode === 'teams' && human) {
+    // team standings instead of single players
+    const st = teamStandings(), lw = Math.min(190, W * 0.46), lh = 22; boxH = 10 + st.length * lh;
+    ctx.fillStyle = 'rgba(13,22,38,.72)'; rr(pad, pad, lw, boxH, 0); ctx.fill();
+    ctx.font = '19px VT323, monospace'; ctx.textBaseline = 'middle';
+    st.forEach((r, i) => {
+      const y = pad + 5 + i * lh + lh / 2;
+      ctx.fillStyle = r.color; rr(pad + 8, y - 6, 12, 12, 0); ctx.fill();
+      ctx.fillStyle = r.t === 0 ? '#ffcf33' : '#fff'; ctx.textAlign = 'left';
+      ctx.fillText((i + 1) + '. ' + (r.t === 0 ? 'MY TEAM' : 'TEAM ' + (r.t + 1)), pad + 26, y);
+      ctx.textAlign = 'right'; ctx.fillText(r.pct.toFixed(1) + '%', pad + lw - 8, y);
+    });
+  } else if (!reveal) {
     const rows = leaderboard.slice(0, 5);
     const showSelf = human && human.alive && !rows.includes(human);
     const lw = Math.min(190, W * 0.46), lh = 22; boxH = 10 + (rows.length + (showSelf ? 1 : 0)) * lh;
@@ -906,7 +1312,10 @@ function drawHud(reveal) {
 
   if (human) {
     const pct = human.alive ? counts[1] / TOTAL * 100 : human.maxPct;
+    const teamPct = mode === 'teams' ? teamStandings().find(r => r.t === 0).pct : 0;
     const txt = reveal ? pct.toFixed(1) + '% / ' + REVEAL_TARGET + '%'
+      : mode === 'world' ? wConq + ' / ' + wGoal
+      : mode === 'teams' ? teamPct.toFixed(1) + '% / ' + TEAM_WIN + '%'
       : mode === 'arena' && goalPct < 100 ? pct.toFixed(1) + '% / ' + goalPct + '%' : pct.toFixed(2) + '%';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '18px "Press Start 2P", monospace';
@@ -922,6 +1331,8 @@ function drawHud(reveal) {
       ctx.font = '20px VT323, monospace'; ctx.fillStyle = '#ffcf33';
       let sub = 'Kills: ' + human.kills;
       if (mode === 'arena' && timeLimit && human.alive) sub += '  ·  ' + fmtTime(timeLimit - (gameTime - human.born));
+      if (mode === 'teams' && human.alive) sub += '  ·  ' + fmtTime(TEAMS_TIME - (gameTime - human.born));
+      if (mode === 'world') sub = 'Countries  ·  ' + sub;
       if (mode === 'royale') {
         sub += '  ·  Alive: ' + players.filter(p => p && p.alive).length;
         if (human.alive && human.outZone > 0) { ctx.fillStyle = '#ff6b81'; sub = 'Get back in the zone!'; }
@@ -929,7 +1340,19 @@ function drawHud(reveal) {
       }
       ctx.fillText(sub, cx, top + 49);
     }
+    // active power-ups with the seconds left
+    const fx = [];
+    if (human.fxSpeed > gameTime) fx.push(['SPEED ' + Math.ceil(human.fxSpeed - gameTime), POWERUPS.speed.color]);
+    if (human.fxShield > gameTime) fx.push(['SHIELD ' + Math.ceil(human.fxShield - gameTime), POWERUPS.shield.color]);
+    if (human.fxGhost > gameTime) fx.push(['GHOST ' + Math.ceil(human.fxGhost - gameTime), POWERUPS.ghost.color]);
     let fy = top + 84;
+    if (fx.length) {
+      ctx.font = '20px VT323, monospace';
+      const txt2 = fx.map(f => f[0]).join('   '), tw2 = ctx.measureText(txt2).width;
+      let fxX = cx - tw2 / 2; ctx.textAlign = 'left';
+      for (const [t2, c2] of fx) { ctx.fillStyle = c2; ctx.fillText(t2, fxX, top + 78); fxX += ctx.measureText(t2 + '   ').width; }
+      ctx.textAlign = 'center'; fy = top + 104;
+    }
     for (const f of feed) {
       const age = realTime - f.t; if (age > 2.5) continue;
       ctx.globalAlpha = Math.min(1, (2.5 - age) * 2); ctx.font = '22px VT323, monospace';
@@ -972,12 +1395,14 @@ function drawHud(reveal) {
 
 // ================= Screens =================
 function $(id) { return document.getElementById(id); }
-const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), win: $('win'), entry: $('entry'), board: $('board') };
+const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), win: $('win'), entry: $('entry'), board: $('board'), skins: $('skins') };
 function show(name) { for (const k in screens) screens[k].classList.toggle('hidden', k !== name); $('pauseBtn').classList.toggle('hidden', name !== null || state !== 'play'); }
 const fmtTime = t => { t = Math.max(0, t) | 0; return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
 function refreshMenu() {
   for (const b of document.querySelectorAll('.mode')) b.classList.toggle('on', b.dataset.m === menuMode);
   $('picRow').classList.toggle('hidden', menuMode !== 'reveal');
+  $('teamRow').classList.toggle('hidden', menuMode !== 'teams');
+  $('wmapRow').classList.toggle('hidden', menuMode !== 'world');
   $('howTxt').textContent = HOW[menuMode];
   if (menuMode === 'blitz') { const w = parseInt(store.get('inkland_blitz_wins', '0')) || 0; $('bestTxt').textContent = w > 0 ? 'Blitz wins: ' + w : ''; }
   else if (menuMode === 'arena') {
@@ -985,6 +1410,8 @@ function refreshMenu() {
     $('bestTxt').textContent = [b > 0 ? 'Best area: ' + b.toFixed(2) + '%' : '', w > 0 ? 'Wins: ' + w : ''].filter(Boolean).join(' · ');
   }
   else if (menuMode === 'royale') { const w = parseInt(store.get('inkland_royale_wins', '0')) || 0; $('bestTxt').textContent = w > 0 ? 'Royale wins: ' + w : ''; }
+  else if (menuMode === 'teams') { const w = parseInt(store.get('klaim_teams_wins', '0')) || 0; $('bestTxt').textContent = w > 0 ? 'Team wins: ' + w : ''; }
+  else if (menuMode === 'world') { const w = parseInt(store.get('klaim_world_wins', '0')) || 0; $('bestTxt').textContent = w > 0 ? 'Maps conquered: ' + w : ''; }
   else { const b = parseFloat(store.get('inkland_reveal_best', '0')) || 0; $('bestTxt').textContent = b > 0 ? 'Fastest reveal: ' + fmtTime(b) : ''; }
 }
 
@@ -1015,6 +1442,64 @@ showJoy = store.get('klaim_joy', 'on') !== 'off';
 mmLeft = store.get('klaim_mm', 'left') !== 'right';
 bindSeg('#mmOpt button', b => (b.dataset.v === 'left') === mmLeft, b => { mmLeft = b.dataset.v === 'left'; store.set('klaim_mm', b.dataset.v); });
 $('joyChk').checked = showJoy;
+powerOn = store.get('klaim_pu', 'on') !== 'off';
+$('puChk').checked = powerOn;
+$('puChk').addEventListener('change', e => { powerOn = e.target.checked; store.set('klaim_pu', powerOn ? 'on' : 'off'); });
+teamCount = parseInt(store.get('klaim_teams', '2')); if (![2, 3, 4].includes(teamCount)) teamCount = 2;
+bindSeg('#teamOpt button', b => +b.dataset.v === teamCount, b => { teamCount = +b.dataset.v; store.set('klaim_teams', b.dataset.v); });
+wmapKey = store.get('klaim_wmap', 'europe'); if (!MAPS[wmapKey]) wmapKey = 'europe';
+bindSeg('#wmapOpt button', b => b.dataset.v === wmapKey, b => { wmapKey = b.dataset.v; store.set('klaim_wmap', wmapKey); });
+// color picker: one swatch per selectable color
+myColor = parseInt(store.get('klaim_color', '0')); if (!PLAYER_COLORS.includes(myColor)) myColor = 0;
+for (const ci of PLAYER_COLORS) {
+  const b = document.createElement('button');
+  b.style.background = PALETTE[ci][0]; b.dataset.v = ci; b.setAttribute('aria-label', 'Color ' + (PLAYER_COLORS.indexOf(ci) + 1));
+  $('colorOpt').appendChild(b);
+}
+bindSeg('#colorOpt button', b => +b.dataset.v === myColor, b => { myColor = +b.dataset.v; store.set('klaim_color', String(myColor)); drawSkins(); });
+
+// ================= Skins screen =================
+stats = loadStats();
+try { const sk = JSON.parse(store.get('klaim_skin', 'null')); if (sk) skin = Object.assign(skin, sk); } catch (e) {}
+for (const cat in SKINS) { const it = SKINS[cat].find(x => x.id === skin[cat]); if (!it || !isUnlocked(it)) skin[cat] = SKINS[cat][0].id; }
+function drawSkins() {
+  drawSkinScene($('skinPrev'), skin);
+  let got = 0, all = 0;
+  for (const cat in SKINS) {
+    const box = $('skin-' + cat); box.textContent = '';
+    for (const it of SKINS[cat]) {
+      const open = isUnlocked(it); all++; if (open) got++;
+      const b = document.createElement('button');
+      b.className = 'skin' + (skin[cat] === it.id ? ' on' : '') + (open ? '' : ' locked');
+      b.setAttribute('aria-pressed', skin[cat] === it.id ? 'true' : 'false');
+      const c = document.createElement('canvas'); c.width = 128; c.height = 80;
+      drawSkinScene(c, Object.assign({}, skin, { [cat]: it.id }));
+      const nm = document.createElement('b'); nm.textContent = it.name;
+      b.appendChild(c); b.appendChild(nm);
+      if (!open) { const sm = document.createElement('small'); sm.textContent = it.desc; b.appendChild(sm); b.disabled = true; }
+      else b.addEventListener('click', () => { skin[cat] = it.id; store.set('klaim_skin', JSON.stringify(skin)); drawSkins(); });
+      box.appendChild(b);
+    }
+  }
+  $('skinCount').textContent = got + ' / ' + all + ' UNLOCKED';
+}
+$('skinsBtn').addEventListener('click', () => { drawSkins(); show('skins'); });
+$('skinsDone').addEventListener('click', () => show('menu'));
+// After each match: update the stats and report skins that just got unlocked.
+function recordMatch(won) {
+  const before = new Set(allSkins().filter(isUnlocked));
+  const key = boardKey();
+  stats.games++; stats.kills += human.kills; stats.power += matchPower; matchPower = 0;
+  if (won) { stats.wins++; stats.w[key] = (stats.w[key] || 0) + 1; }
+  if (key === 'arena') stats.arenaBest = Math.max(stats.arenaBest, human.maxPct);
+  if (mode === 'world') stats.worldBest = Math.max(stats.worldBest, wConq);
+  saveStats();
+  const fresh = allSkins().filter(it => isUnlocked(it) && !before.has(it)).map(it => it.name);
+  for (const id of ['unlockOver', 'unlockWin']) {
+    $(id).textContent = fresh.length ? 'UNLOCKED: ' + fresh.join(', ') : '';
+    $(id).classList.toggle('hidden', !fresh.length);
+  }
+}
 $('joyChk').addEventListener('change', e => { showJoy = e.target.checked; store.set('klaim_joy', showJoy ? 'on' : 'off'); });
 $('invChk').addEventListener('change', e => { inverted = e.target.checked; store.set('inkland_inv', inverted ? 'inverted' : 'normal'); refreshOptSum(); });
 refreshOptSum();
@@ -1036,6 +1521,7 @@ function startGame() {
   mode = menuMode === 'blitz' ? 'arena' : menuMode;
   timeLimit = menuMode === 'blitz' ? BLITZ_TIME : 0; goalPct = 100;
   if (mode === 'reveal' && !picCanvas) setPicture(makeDefaultPic(), 'Default picture', true);
+  matchPower = 0;
   newWorld(true, name);
   state = 'play'; show(null);
   try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); } catch (e) {}
@@ -1054,17 +1540,21 @@ function toMenu() {
 function showOver() {
   state = 'over'; overAt = 0;
   lastResult = makeResult(false);
+  recordMatch(false);
   const info = deathInfo || {};
   $('overWhy').textContent = info.reason === 'self' ? 'You crossed your own trail.'
     : info.reason === 'time' ? "Time's up! You finished #" + info.rank + ' on the leaderboard.'
     : info.reason === 'zone' ? 'You were caught outside the safe zone.'
+    : info.reason === 'teamlost' ? 'Another team claimed ' + TEAM_WIN + '% of the map. Your team finished #' + info.rank + '.'
+    : info.reason === 'teamtime' ? "Time's up! Your team finished #" + info.rank + '.'
     : info.reason === 'area' ? 'Your whole area was taken by ' + (info.by ? info.by.name : 'a rival') + '.'
     : info.by ? 'Your trail was cut by ' + info.by.name + '.' : 'Game over.';
   $('stArea').textContent = (mode === 'reveal' ? human.maxPct.toFixed(1) : human.maxPct.toFixed(2)) + '%';
   $('stAreaLbl').textContent = mode === 'reveal' ? 'Revealed' : 'Best area';
   $('stKills').textContent = human.kills;
   $('stTime').textContent = fmtTime(human.died - human.born);
-  $('overTitle').textContent = info.reason === 'time' ? "TIME'S UP" : 'ELIMINATED';
+  $('overTitle').textContent = info.reason === 'time' || info.reason === 'teamtime' ? "TIME'S UP" : info.reason === 'teamlost' ? 'DEFEAT' : 'ELIMINATED';
+  if (mode === 'world') { $('stArea').textContent = wConq + '/' + wGoal; $('stAreaLbl').textContent = 'Countries'; }
   let nb = false;
   if (mode === 'arena') {
     const best = parseFloat(store.get('inkland_best', '0')) || 0;
@@ -1077,6 +1567,7 @@ function showOver() {
 function winGame(kind) {
   state = 'win'; winT = 0; joy = null;
   lastResult = makeResult(true);
+  recordMatch(true);
   const t = gameTime - human.born;
   for (const p of players) if (p) { p.trailCells = []; p.trailPts = []; }
   trail.fill(0);
@@ -1085,9 +1576,13 @@ function winGame(kind) {
   const isReveal = mode === 'reveal';
   $('wTitle').innerHTML = isReveal ? 'Picture <span>revealed!</span>'
     : mode === 'royale' ? 'Victory <span>royale!</span>'
+    : mode === 'teams' ? 'Team <span>victory!</span>'
+    : mode === 'world' ? (wmapKey === 'world' ? 'World' : 'Europe') + ' <span>conquered!</span>'
     : kind === 'time' ? "Time's up, <span>you win!</span>"
     : goalPct >= 100 ? 'Map <span>conquered!</span>' : 'Goal <span>reached!</span>';
   $('wSub').textContent = isReveal ? '' : mode === 'royale' ? 'You are the last one standing.'
+    : mode === 'teams' ? 'Your team rules the map.'
+    : mode === 'world' ? 'You hold ' + wConq + ' countries.'
     : kind === 'time' ? 'You held the biggest area when the clock ran out.'
     : 'You claimed ' + goalPct + '% of the map.';
   $('viewBtn').classList.toggle('hidden', !isReveal);
@@ -1096,9 +1591,9 @@ function winGame(kind) {
     const nb = best === 0 || t < best; if (nb) store.set('inkland_reveal_best', t.toFixed(1));
     $('wBest').textContent = 'New fastest reveal!'; $('wBest').classList.toggle('hidden', !nb);
   } else {
-    const key = mode === 'royale' ? 'inkland_royale_wins' : timeLimit ? 'inkland_blitz_wins' : 'inkland_arena_wins';
+    const key = mode === 'royale' ? 'inkland_royale_wins' : mode === 'teams' ? 'klaim_teams_wins' : mode === 'world' ? 'klaim_world_wins' : timeLimit ? 'inkland_blitz_wins' : 'inkland_arena_wins';
     const w = (parseInt(store.get(key, '0')) || 0) + 1; store.set(key, String(w));
-    $('wBest').textContent = (mode === 'royale' ? 'Royale wins: ' : timeLimit ? 'Blitz wins: ' : 'Arena wins: ') + w; $('wBest').classList.remove('hidden');
+    $('wBest').textContent = (mode === 'royale' ? 'Royale wins: ' : mode === 'teams' ? 'Team wins: ' : mode === 'world' ? 'Maps conquered: ' : timeLimit ? 'Blitz wins: ' : 'Arena wins: ') + w; $('wBest').classList.remove('hidden');
     if (mode === 'arena') {
       const best = parseFloat(store.get('inkland_best', '0')) || 0;
       if (human.maxPct > best) store.set('inkland_best', human.maxPct.toFixed(4));
@@ -1139,16 +1634,25 @@ function makeResult(won) {
   } else if (key === 'royale') {
     const rank = won ? 1 : (deathInfo && deathInfo.rank) || 99;
     score = (100 - rank) * 100000 + k * 1000 + pct; label = '#' + rank;
+  } else if (key === 'teams') {
+    const tp = teamStandings().find(r => r.t === 0).pct;
+    score = (won ? 1e6 : 0) + tp * 1000 + k; label = (won ? 'W ' : '') + tp.toFixed(1) + '%';
+  } else if (key === 'world') {
+    score = wConq * 10000 + pct * 10 + k; label = wConq + '/' + wGoal;
   } else { score = pct * 1000 + k; label = pct.toFixed(2) + '%'; }
   return { key, score, label, kills: k };
 }
 function qualifies(r) {
   const list = loadScores()[r.key] || [];
-  return list.length < 10 || r.score > list[list.length - 1].score;
+  return list.length < 10 || r.score > (+list[list.length - 1].s || 0);
 }
 function afterGame() {
   if (lastResult && qualifies(lastResult)) openEntry();
-  else openBoard(lastResult ? lastResult.key : menuMode, -1, true);
+  else {
+    const r = lastResult, list = r ? loadScores()[r.key] || [] : [];
+    boardNote = r && list.length ? 'Your score ' + r.label + ' · top 10 needs more than ' + list[list.length - 1].l : '';
+    openBoard(r ? r.key : menuMode, -1, true);
+  }
 }
 function openEntry() {
   const saved = store.get('klaim_initials', 'AAA');
@@ -1192,9 +1696,10 @@ function saveEntry() {
   openBoard(boardKeyFromResult(all, entry), pos, true);
 }
 function boardKeyFromResult(all, entry) { for (const k in all) if (all[k].includes(entry)) return k; return menuMode; }
-let boardMode = 'arena', boardHi = -1;
+let boardMode = 'arena', boardHi = -1, boardNote = '';
 function openBoard(key, hi, afterMatch) {
   boardMode = key; boardHi = hi;
+  $('boardNote').textContent = boardNote; $('boardNote').classList.toggle('hidden', !boardNote); boardNote = '';
   $('boardAgain').classList.toggle('hidden', !afterMatch);
   $('boardMenu').textContent = afterMatch ? 'MAIN MENU' : 'BACK';
   drawBoard(); show('board');
@@ -1205,7 +1710,7 @@ function drawBoard() {
   ol.textContent = '';
   if (!list.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No scores yet. Be the first!'; ol.appendChild(li); return; }
   const head = document.createElement('li'); head.className = 'head';
-  for (const [c, t] of [['r', '#'], ['n', 'NAME'], ['k', 'KILLS'], ['s', boardMode === 'royale' ? 'PLACE' : boardMode === 'reveal' ? 'RESULT' : 'AREA']]) { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; head.appendChild(sp); }
+  for (const [c, t] of [['r', '#'], ['n', 'NAME'], ['k', 'KILLS'], ['s', boardMode === 'royale' ? 'PLACE' : boardMode === 'reveal' ? 'RESULT' : boardMode === 'world' ? 'LANDS' : boardMode === 'teams' ? 'TEAM' : 'AREA']]) { const sp = document.createElement('span'); sp.className = c; sp.textContent = t; head.appendChild(sp); }
   ol.appendChild(head);
   list.forEach((r, i) => {
     const li = document.createElement('li'); if (i === boardHi) li.className = 'me';
