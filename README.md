@@ -55,7 +55,7 @@ Pick your color and dress up your block in the **Skins** screen. Everything is f
 | Skins | Examples of how to unlock them |
 |---|---|
 | Territory patterns | Stripes, checks, dots, bricks: play 3 games, win any game, eliminate 25 rivals, reach 25% in Arena |
-| Hats | Cap, shades, crown, horns, flag: play 5 games, grab 10 power-ups, win Royale, win Teams, hold 10 countries |
+| Toppers | Cap, shades, crown, horns, flag: play 5 games, grab 10 power-ups, win Royale, win Teams, hold 10 countries |
 | Trails | Dashed, pixel, glow, rainbow: play 2 games, win Blitz, reveal a picture, win 10 games |
 
 <p align="center">
