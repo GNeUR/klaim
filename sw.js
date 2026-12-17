@@ -2,7 +2,7 @@
 // Copyright (C) 2026 GNeUR
 // KLAIM service worker: makes the game work fully offline once installed.
 // When you change any game file, bump CACHE (e.g. klaim-v1.0.1) so phones download the new version.
-const CACHE = 'klaim-v1.2.5';
+const CACHE = 'klaim-v1.3.0';
 const FILES = [
   './',
   './index.html',

@@ -25,7 +25,7 @@ KLAIM is a Paper.io-style game with a pixel-art arcade look, inspired by classic
 | **Reveal** | Your territory uncovers a hidden picture. Pick any image from your gallery (or use the built-in one) and reveal 75% of it. |
 | **Royale** | Fast and crowded: up to 20 rivals, no respawns, and a safe zone that keeps shrinking. Be the last one standing. |
 | **Teams** | Two to four teams. Your allies share your color and your land, and you can never cut a friend's trail. First team to 75% wins, or the biggest team when the 4 minutes are up. |
-| **World** | A real map of Europe or of the whole world. Sea can be crossed but never claimed. A country is yours when you hold half of its land: conquer enough countries to win. |
+| **World** | A real map of Europe or of the whole world. Sea can be crossed but never claimed. A country is yours when you hold at least half of it, and big countries count for more: win when your countries cover half of the land. |
 
 ## How to play
 
@@ -46,7 +46,7 @@ KLAIM is a Paper.io-style game with a pixel-art arcade look, inspired by classic
 - **Phone:** drag anywhere on the screen to steer.
 - **PC:** the block follows the mouse cursor, or use the arrow keys / WASD. `P` or `Esc` pauses.
 
-**Options:** difficulty, map size, speed, self-crossing (crossing your own trail is allowed when checked), inverted controls, the on-screen touch joystick, power-ups and the minimap side (left or right).
+**Options:** difficulty, map size (also the size of the World maps), speed, self-crossing (crossing your own trail is allowed when checked), inverted controls, the on-screen touch joystick, power-ups and the minimap side (left or right).
 
 ## Skins
 
