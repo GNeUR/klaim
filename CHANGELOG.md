@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 (2026-12-31)
+
+- The About screen is gone. The license is now one short line at the bottom of the options, and the credits for fonts and maps are in the README.
+
 ## 1.3.1 (2026-12-30)
 
 - Updating KLAIM no longer deletes the offline copy of other apps on the same site.

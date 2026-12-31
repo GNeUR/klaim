@@ -78,7 +78,7 @@ input[type=text]::placeholder{color:#6b7a94}
 .ver{font-size:16px;color:#5b6b86;margin:0}
 .how{font-size:20px;line-height:1.1;color:#a9b6cc;max-width:340px;margin:0}
 .best{margin:0;font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.6;color:#ffcf33}
-.how a{color:#ffcf33;display:inline-block;padding:10px 4px}
+.lic{color:#a9b6cc}
 .stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .stats div{background:#1c2c47;border:3px solid #2a3d5e;padding:10px 12px;min-width:92px}
 .stats b{display:block;font-family:'Press Start 2P',monospace;font-size:16px;font-weight:400;margin-bottom:6px}
@@ -216,18 +216,10 @@ input[type=text]::placeholder{color:#6b7a94}
   <div class="linkcol"><button id="expBtn" class="ghost">EXPORT BACKUP</button><button id="impBtn" class="ghost">IMPORT BACKUP</button></div>
   <p class="how hidden" id="bakMsg" role="status"></p>
   <div class="xrow hidden" id="bakAsk"><div class="seg" role="group" aria-label="Import this backup?"><button id="bakYes" class="on">REPLACE</button><button id="bakNo">CANCEL</button></div></div>
-  <div class="linkcol"><button id="aboutBtn" class="ghost">ABOUT</button><button id="optsBack" class="ghost">BACK</button></div>
+  <button id="optsBack" class="ghost">BACK</button>
   <p class="how" id="updTxt" role="status"></p>
   <p class="ver" id="verTxt"></p>
-</div>
-
-<div id="about" class="screen hidden">
-  <h2>ABOUT <span>KLAIM</span></h2>
-  <p class="how">Copyright (C) 2026 GNeUR. KLAIM is free software, released under the GNU General Public License, version 3.0 or later. It comes with no warranty.</p>
-  <p class="how">The fonts are Press Start 2P by CodeMan38 and VT323 by Peter Hull, both under the SIL Open Font License 1.1.</p>
-  <p class="how">The world maps use Natural Earth data, in the public domain, through the world-atlas package.</p>
-  <p class="how"><a href="https://github.com/GNeUR/klaim" target="_blank" rel="noopener noreferrer">Source code</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Full license</a></p>
-  <button id="aboutBack" class="ghost">BACK</button>
+  <p class="ver lic">GNeUR, GPL-3.0 or later, no warranty</p>
 </div>
 
 <div id="skins" class="screen hidden">

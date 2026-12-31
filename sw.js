@@ -8,7 +8,7 @@
 // Every release needs a new number here, the same as APP_VERSION in game.js, so phones download the new version.
 // All the apps on this site share the same storage, so only caches that start with PREFIX may be deleted.
 const PREFIX = 'klaim-';
-const CACHE = PREFIX + 'v1.3.1';
+const CACHE = PREFIX + 'v1.3.2';
 const FILES = [
   './',
   './index.html',

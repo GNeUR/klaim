@@ -7,7 +7,7 @@
 {
 'use strict';
 // ================= Config =================
-const APP_VERSION = '1.3.1';       // same number as CACHE in sw.js and CHANGELOG.md
+const APP_VERSION = '1.3.2';       // same number as CACHE in sw.js and CHANGELOG.md
 const REVEAL_TARGET = 75;          // % of the picture to uncover to win
 const MAXC = 400 * 160;   // largest grid: the World map at size L (400 x 149)
 // grid buffers capacity is MAXC; bots never respawn on the player's land (arena/blitz/reveal)
@@ -1176,7 +1176,7 @@ function drawHud(reveal) {
 // ================= Screens =================
 const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 function $(id) { return document.getElementById(id); }
-const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), win: $('win'), entry: $('entry'), board: $('board'), skins: $('skins'), options: $('options'), about: $('about') };
+const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), win: $('win'), entry: $('entry'), board: $('board'), skins: $('skins'), options: $('options') };
 function show(name) { for (const k in screens) screens[k].classList.toggle('hidden', k !== name); $('pauseBtn').classList.toggle('hidden', name !== null || state !== 'play'); }
 const fmtTime = t => { t = Math.max(0, t) | 0; return (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'); };
 // Marks a choice as selected, for the eye and for screen readers.
@@ -1273,8 +1273,6 @@ for (const t of document.querySelectorAll('#skinTabs button')) t.addEventListene
 $('skinsBtn').addEventListener('click', () => { drawSkins(); show('skins'); });
 $('skinsBack').addEventListener('click', () => show('menu'));
 $('optsBtn').addEventListener('click', () => { bakReset(); show('options'); checkUpdate(); });
-$('aboutBtn').addEventListener('click', () => show('about'));
-$('aboutBack').addEventListener('click', () => show('options'));
 $('optsBack').addEventListener('click', () => { bakReset(); show('menu'); });
 // After each match: update the stats and report skins that just got unlocked.
 function recordMatch(won) {
